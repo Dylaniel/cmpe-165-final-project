@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environment
+.venv/
+venv/
+
+# Test caches and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets (never commit, never read into logs)
+.env
+.env.*
+.streamlit/secrets.toml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Agent files this repo does not use (AGENTS.md is the only instruction file)
+CLAUDE.md
+CLAUDE.local.md
+.claude/settings.local.json
