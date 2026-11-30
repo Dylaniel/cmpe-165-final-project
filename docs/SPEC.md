@@ -32,14 +32,14 @@ The app is educational only. It does not execute trades, does not guarantee retu
 | FR-13 | The app compares the suggestion with an equal-weight portfolio by historical return and estimated final investment value (section 8). | A§4D, A§9 |
 | FR-14 | The app shows the hypothetical scenario "all selected stocks decline by 10%" with the estimated loss and the remaining portfolio value (section 4). | A§4D, A§9 |
 | FR-15 | The app explains the selected strategy and its limitations, and shows an educational-only disclaimer. | A§1, A§9 |
-| FR-16 | Extra beyond the required calculations (D4): the app calculates each stock's annualized volatility (section 4) and shows it in the stock analysis and in the explanation. The candidate strategy's score uses it (section 6). | D4, A§4C (a scoring system is allowed) |
+| FR-16 | Extra beyond the required calculations (D4): the app calculates each stock's annualized volatility (section 4) and shows it in the stock analysis and in the explanation. The strategy's score uses it (section 6). | D4, A§4C (a scoring system is allowed) |
 
 ## 3. Non-functional requirements
 
 | ID | Requirement |
 |---|---|
 | NFR-1 | Deterministic output: the same input and the same dataset always give the same output, including ordering, tie-breaks and explanation text. |
-| NFR-2 | No network calls at runtime. The app reads only the committed snapshot in `data/`. Only `scripts/fetch_data.py`, run once by a person, uses the network. |
+| NFR-2 | No network calls at runtime. The app reads only the committed snapshot in `data/`. Only `scripts/fetch_data.py`, run once for task T2.3, uses the network. |
 | NFR-3 | Money is integer cents in all code. No floats for money. Rounding follows sections 4 and 7. |
 | NFR-4 | The app runs from the documented setup (README.md, pinned `requirements.txt`) on Windows and macOS. |
 | NFR-5 | No AI API calls in application code. Explanations come from deterministic templates (A§1). |
@@ -56,14 +56,14 @@ Required definitions, copied exactly from the assignment (A§3):
 
 Additional definitions for this project:
 
-- **Initial and final adjusted closing price**: the `adj_close` on the first and last date of the snapshot period. Under the candidate cleaning rules (section 5.4), every ticker has both dates.
+- **Initial and final adjusted closing price**: the `adj_close` on the first and last date of the snapshot period. Under the cleaning rules (section 5.4), every ticker has both dates.
 - **Units**: returns and volatility are decimal fractions in code (`0.12` means 12%). They become percentages only for display, rounded half-up to 2 decimal places.
 - **Daily simple return**: `d_t = p_t / p_{t-1} - 1`, for consecutive trading dates in the snapshot.
 - **Annualized volatility** (D4): `σ = stdev(d) × √252`, where `stdev` is the sample standard deviation (divisor n − 1) of the daily simple returns and 252 is the usual number of trading days in a year.
 - **Portfolio return**: `R = Σ w_i × r_i`, where `w_i` are the normalized nominal weights (they sum to 1, section 7) and `r_i` are the historical returns. Use the nominal weights, not weights implied by the rounded cents.
 - **Estimated final value**: `final_cents = round_half_up(investment_cents × (1 + R))`. Compute it with `decimal.Decimal`, converting `R` with `Decimal(str(R))`, and round to a whole cent with `ROUND_HALF_UP`.
 - **10% decline scenario**: `loss_cents = round_half_up(investment_cents × 0.10)` with `Decimal("0.10")`, and `remaining_cents = investment_cents − loss_cents`. The two always sum to the investment.
-  - Assumption to confirm, O10, `TBD (group decision)`: the decline applies to the initial investment amount (an immediate hypothetical drop), not to the estimated final value.
+  - The decline applies to the initial investment amount (an immediate hypothetical drop), not to the estimated final value (O10, decided).
   - Every stock falls by the same 10%, so the result does not depend on the weights.
 - **Display formats**: dollars from cents as `$1,234.56`, formatted from the integer (`cents // 100` and `cents % 100`), never through a float. Percent allocations from basis points as `12.34%` (`bp // 100` and `bp % 100`).
 
@@ -79,16 +79,16 @@ Additional definitions for this project:
 | `ticker` | string, uppercase | Stock symbol |
 | `adj_close` | float, USD, > 0 | Adjusted closing price |
 
-Rules: no duplicate `(date, ticker)` pairs; rows sorted by `ticker`, then `date`; every ticker has a row for every date in the period. The last rule follows from the candidate cleaning rules in section 5.4. If the group changes those rules, update this rule and `validate_dataset` to match.
+Rules: no duplicate `(date, ticker)` pairs; rows sorted by `ticker`, then `date`; every ticker has a row for every date in the period. The last rule follows from the cleaning rules in section 5.4. If the group changes those rules, update this rule and `validate_dataset` to match.
 
 ### 5.2 `data/metadata.csv`
 
 | Column | Type | Meaning |
 |---|---|---|
 | `ticker` | string, uppercase | Stock symbol (same set as `prices.csv`) |
-| `company_name` | string | Company name from the data source |
-| `sector` | string, non-empty | Sector label from the data source (FR-6) |
-| `sector_source` | string | Where the label came from, for example the yfinance field name |
+| `company_name` | string | Company name from the data source (yfinance long name, falling back to the short name) |
+| `sector` | string, non-empty | Sector label from the data source (FR-6), never relabeled |
+| `sector_source` | string | The yfinance field the label came from |
 
 Rules: one row per ticker; at most 20 tickers; at least 3 distinct sectors.
 
@@ -96,15 +96,16 @@ Rules: one row per ticker; at most 20 tickers; at least 3 distinct sectors.
 
 - Data source and library version.
 - Fetch date.
-- Exact period start and end dates. O6: `TBD (group decision)` (about one year, fixed at fetch time).
-- Ticker list. O5: `TBD (group decision)`.
+- The exact period. Rule (O6, decided): the end date is the most recent completed trading day before the fetch, and the start date is the same calendar date one year earlier. Explicit dates are passed to yfinance, whose `end` is exclusive. Record the requested dates and the exact first and last trading dates returned.
+- Ticker list with company names and sectors (section 5.7), and any sector label that differs from the one expected there.
 - Which price column was used, and why (see the note below).
 - Source of the sector labels.
 - Data-cleaning steps, and every exclusion with its reason.
+- How to re-run the fetch.
 
 ### 5.4 Cleaning rules
 
-Candidate, pending group approval:
+Approved by the group:
 
 1. Align all tickers to the common trading dates in the period.
 2. Exclude any ticker missing the first or last date of the period.
@@ -119,9 +120,23 @@ Recent yfinance versions may return adjusted prices in the `Close` column by def
 
 On load, `data_loader.validate_dataset` checks the rules above. If a check fails, the app shows a clear error message instead of crashing.
 
+### 5.7 Stock universe (O5, decided)
+
+20 stocks in 5 sectors.
+
+| Expected yfinance sector | Tickers |
+|---|---|
+| Technology | AAPL (Apple), MSFT (Microsoft), NVDA (NVIDIA), AMD (Advanced Micro Devices) |
+| Consumer Cyclical | AMZN (Amazon), TSLA (Tesla), HD (Home Depot), MCD (McDonald's) |
+| Healthcare | JNJ (Johnson & Johnson), LLY (Eli Lilly), UNH (UnitedHealth Group), MRK (Merck) |
+| Consumer Defensive | PG (Procter & Gamble), KO (Coca-Cola), WMT (Walmart), COST (Costco) |
+| Utilities | NEE (NextEra Energy), DUK (Duke Energy), SO (Southern Company), AEP (American Electric Power) |
+
+The sector label in the snapshot is the one yfinance returns. If it differs from this table, keep the yfinance label and flag the difference in `data/DATA_SOURCE.md`. If cleaning excludes a ticker, the snapshot must still have at least 3 sectors with enough stocks for every profile to meet section 6.3. If it does not, stop and report.
+
 ## 6. Risk profiles and strategy
 
-**This whole section is a Candidate, pending group approval (O3, `TBD (group decision)`).**
+**Approved by the group as written (O3, decided).**
 
 ### 6.1 Inputs per stock
 
@@ -131,13 +146,13 @@ Historical return `r` and annualized volatility `σ` over the snapshot period (s
 
 `score = r − λ × σ`
 
-| Profile | λ (candidate) | What the profile means | Weighting rule |
+| Profile | λ | What the profile means | Weighting rule |
 |---|---|---|---|
 | Conservative | 1.5 | Penalizes volatility heavily and prefers steadier stocks. | Inverse volatility: `w_i = (1/σ_i) / Σ_j (1/σ_j)` |
 | Balanced | 0.5 | Trades return against volatility. | Equal: 25% each |
 | Growth | 0.0 | Ranks on return alone and accepts higher volatility. | By score rank: 40% / 30% / 20% / 10% |
 
-The λ values are tunable. The final values are set after the data exists.
+The λ values and the weighting rules are final. Do not tune them after seeing the data. If a profile's result looks wrong, or the profiles become indistinguishable on the real data, record the observation for a human instead.
 
 ### 6.3 Selection (all profiles)
 
@@ -198,7 +213,7 @@ $1,000.00 (100,000 cents) at weights 1/3, 1/3, 1/6, 1/6 on hypothetical tickers 
 - Defined generally as an equal distribution of weight across N stocks: each gets `1/N` (D8). `allocation.equal_weights(tickers)` takes any non-empty list of distinct tickers.
 - Baseline return: `R_eq = Σ (1/N) × r_i`. Baseline estimated final value: the section 4 formula with `R_eq`.
 - The app shows the suggestion's return and estimated final value next to the baseline's return and estimated final value (FR-13).
-- Default N shown in the app: O4, `TBD (group decision)`.
+- Default shown in the app (O4, decided): the same 4 suggested stocks at 25% each (N = 4).
 
 ## 9. Input validation
 
@@ -207,7 +222,7 @@ $1,000.00 (100,000 cents) at weights 1/3, 1/3, 1/6, 1/6 on hypothetical tickers 
 - Strip leading and trailing whitespace first.
 - Accepted pattern after stripping: `^[0-9]+(\.[0-9]{1,2})?$` (ASCII digits only; at least one digit before the decimal point; one or two digits after it if a point is present).
 - Convert exactly with `Decimal` to integer cents, then check the bounds.
-- Bounds: O7, `TBD (group decision)`. Candidate, pending group approval: minimum $1.00 (100 cents), maximum $1,000,000,000.00 (100,000,000,000 cents).
+- Bounds (O7, decided), inclusive: minimum $1.00 (100 cents), maximum $1,000,000,000.00 (100,000,000,000 cents).
 
 Checks run in this order. The first failing check decides the message. Messages are exact text, kept as constants in `portfolio/validation.py`.
 
@@ -218,10 +233,10 @@ Checks run in this order. The first failing check decides the message. Messages 
 | 3 | Digits, a point, and 3 or more digits, matching `^[0-9]+\.[0-9]{3,}$` | `Use at most 2 decimal places.` |
 | 4 | Anything else that does not match the accepted pattern | `Enter a plain number such as 1000 or 1000.50, without $, commas, spaces, or signs.` |
 | 5 | Value is zero | `The investment amount must be greater than zero.` |
-| 6 | Below the minimum (O7, candidate) | `The minimum investment is $1.00.` |
-| 7 | Above the maximum (O7, candidate) | `The maximum investment is $1,000,000,000.00.` |
+| 6 | Below the minimum (O7) | `The minimum investment is $1.00.` |
+| 7 | Above the maximum (O7) | `The maximum investment is $1,000,000,000.00.` |
 
-The messages in steps 6 and 7 follow the bounds. They change if the group changes O7.
+The messages in steps 6 and 7 follow the bounds.
 
 ### 9.2 Examples
 
@@ -230,7 +245,7 @@ The messages in steps 6 and 7 follow the bounds. They change if the group change
 | `"1000"` | Accepted: 100000 cents | |
 | `"1000.5"` | Accepted: 100050 cents | |
 | `"1000.50"` | Accepted: 100050 cents | |
-| `"0.01"` | Rejected, step 6, under the candidate minimum of $1.00. If the group sets the minimum at 1 cent, accepted as 1 cent (O7). | `The minimum investment is $1.00.` |
+| `"0.01"` | Rejected, step 6 (below the $1.00 minimum, O7) | `The minimum investment is $1.00.` |
 | `""` | Rejected, step 1 | `Please enter an investment amount.` |
 | `"   "` | Rejected, step 1 | `Please enter an investment amount.` |
 | `"-5"` | Rejected, step 2 | `The investment amount must be greater than zero.` |
@@ -246,10 +261,10 @@ The messages in steps 6 and 7 follow the bounds. They change if the group change
 | `" 250 "` | Accepted: 25000 cents | |
 | `"1000."` | Rejected, step 4 (see the note below) | same as `"abc"` |
 | `".50"` | Rejected, step 4 (see the note below) | same as `"abc"` |
-| `"1000000000.00"` | Accepted: 100000000000 cents (candidate maximum) | |
-| `"1000000000.01"` | Rejected, step 7 (candidate maximum) | `The maximum investment is $1,000,000,000.00.` |
+| `"1000000000.00"` | Accepted: 100000000000 cents (the maximum) | |
+| `"1000000000.01"` | Rejected, step 7 (above the maximum, O7) | `The maximum investment is $1,000,000,000.00.` |
 
-Note on `"1000."` and `".50"`: Candidate, pending group approval. The pattern rejects both, because it needs a digit before the point and at least one digit after it. D7 does not settle these two cases. This reading was made in the skeleton run, and the group can change it here.
+Note on `"1000."` and `".50"`: the pattern rejects both, because it needs a digit before the point and at least one digit after it. D7 does not settle these two cases. The skeleton run proposed this reading, and it became final when the group accepted every proposed default.
 
 ### 9.3 Risk profile
 
@@ -265,7 +280,7 @@ The UI catches `InvalidInputError`, shows `str(error)`, and shows no suggestion.
 
 ```mermaid
 flowchart TD
-    FETCH["scripts/fetch_data.py<br/>(run once by a person, uses the network)"] --> CSV[("data/prices.csv<br/>data/metadata.csv")]
+    FETCH["scripts/fetch_data.py<br/>(run once, uses the network)"] --> CSV[("data/prices.csv<br/>data/metadata.csv")]
     USER(["User"]) -->|"amount text, risk profile"| UI["app.py<br/>Streamlit UI"]
     UI -->|"raw input"| VAL["portfolio/validation.py"]
     VAL -->|"cents, RiskProfile"| UI
@@ -378,7 +393,7 @@ Results are recorded in `docs/test-results.md` (test runs and manual checks) and
 | R-2 | Rounding errors make allocations not add up. | Integer cents, `Decimal` with `ROUND_HALF_UP`, the largest-remainder method, and property tests (AC-3). |
 | R-3 | The strategy is hard to explain to a beginner. | One simple score formula, deterministic explanation templates, and section 6 as the written rationale. |
 | R-4 | Teammates lack context on the setup and decisions. | AGENTS.md, this SPEC, TASKS.md and README.md, written to be read cold. |
-| R-5 | AI agents drift from the spec or add unrequested features. | The spec reviewer on every PR, the fresh-context verifier, and the halt rule (AGENTS.md section 7). |
+| R-5 | AI agents drift from the spec or add unrequested features. | The orchestrator's spec review of every task diff, the fresh-context verifier, and the halt rule (AGENTS.md sections 6 and 7). |
 | R-6 | A calculation bug passes tests written by the same agent that wrote the code. | The verifier recomputes values independently, without importing project code (`docs/agents/verifier.md`). |
 | R-7 | yfinance price-column behavior (auto-adjust) is misread, so prices are not adjusted closes. | Check the installed version and document the column used (section 5.5). |
 | R-8 | Open group decisions delay the work. | Tasks that don't depend on them (validation, allocation) start first; TASKS.md lists the decisions needed. |
@@ -394,20 +409,20 @@ Results are recorded in `docs/test-results.md` (test runs and manual checks) and
 
 ## 15. Open items
 
-All are `TBD (group decision)`.
+Only O1 and O8 are still open. The group decided the rest; the decisions are recorded here and in the sections they affect.
 
-| ID | Item |
-|---|---|
-| O1 | Deadlines (repo, presentation, Loom video). TBD (group decision). |
-| O2 | Report and slides: who produces them and in what format. TBD (group decision). |
-| O3 | Portfolio strategy final approval (candidate in section 6). TBD (group decision). |
-| O4 | Default N for the equal-weight baseline shown in the app. TBD (group decision). |
-| O5 | Stock universe: the specific tickers (up to 20, at least 3 sectors). Expected process: an agent proposes a list with rationale, the group reviews it. TBD (group decision). |
-| O6 | Exact historical period dates (about one year; fixed at fetch time). TBD (group decision). |
-| O7 | Minimum and maximum accepted investment amount. Candidate, pending group approval: minimum $1.00, maximum $1,000,000,000.00. TBD (group decision). |
-| O8 | Team member names (README placeholder). TBD (group decision). |
-| O9 | When screenshots are taken (human task). TBD (group decision). |
-| O10 | Assumption to confirm: the 10% decline scenario applies to the initial investment amount (an immediate hypothetical drop), not to the estimated final value. TBD (group decision). |
+| ID | Item | Status |
+|---|---|---|
+| O1 | Deadlines (repo, presentation, Loom video). | `TBD (group decision)` |
+| O2 | Report and slides: who produces them and in what format. | Decided: agents draft the report in Markdown at `docs/report/report.md`, and a human exports it to PDF. Teammates own the slides, the presentation and the Loom video. Agents do not make slides. |
+| O3 | Portfolio strategy final approval. | Decided: section 6 approved as written. |
+| O4 | Default N for the equal-weight baseline shown in the app. | Decided: the same 4 suggested stocks at 25% each (N = 4). The function still accepts any list of tickers (section 8). |
+| O5 | Stock universe: the specific tickers (up to 20, at least 3 sectors). | Decided: AAPL, MSFT, NVDA, AMD, AMZN, TSLA, HD, MCD, JNJ, LLY, UNH, MRK, PG, KO, WMT, COST, NEE, DUK, SO, AEP (section 5.7). |
+| O6 | Exact historical period dates (about one year; fixed at fetch time). | Decided: one year ending at the most recent completed trading day before the fetch (section 5.3). The exact dates are in `data/DATA_SOURCE.md`. |
+| O7 | Minimum and maximum accepted investment amount. | Decided: minimum $1.00, maximum $1,000,000,000.00, inclusive (section 9.1). |
+| O8 | Team member names (README placeholder). | `TBD (group decision)` |
+| O9 | When screenshots are taken (human task). | Decided: after the UI is finished, by whoever records the Loom video. Not an agent task. |
+| O10 | What the 10% decline scenario applies to. | Decided: the initial investment amount (an immediate hypothetical drop), not the estimated final value (section 4). |
 
 ## Appendix: Decision log (settled)
 
@@ -420,9 +435,9 @@ All are `TBD (group decision)`.
 | D5 | Money math | All money is integer cents. No floats for money. Use `decimal.Decimal` with `ROUND_HALF_UP` whenever a cent value is derived from a multiplication. |
 | D6 | Allocation rounding | Largest-remainder method: floor each holding's exact cent share, then give the leftover cents one each to the holdings with the largest fractional remainders (ties broken by ticker, alphabetical). Dollar allocations always sum exactly to the investment. Percentages use the same method on basis points (10,000 = 100.00%), so they always display as exactly 100.00%. Weights are normalized to sum to 1 before any money math. |
 | D7 | Input format | The amount accepts raw numeric values only: digits with an optional decimal point and at most 2 decimal places. Reject `$`, commas, spaces inside the number, signs, scientific notation, blank, whitespace-only, zero, negative, non-numeric, and more than 2 decimal places. Leading and trailing whitespace is stripped before validation. |
-| D8 | Equal-weight baseline | An equal distribution of weight across N stocks. The comparison function takes any list of tickers. The default N shown in the app is TBD (group decision), O4. |
+| D8 | Equal-weight baseline | An equal distribution of weight across N stocks. The comparison function takes any list of tickers. The default shown in the app is the same 4 suggested stocks at 25% each (O4, section 8). |
 | D9 | Architecture | Six modules (section 10). Strategy design pattern for the three risk profiles. Module interfaces are defined here and as stubs before implementation. |
-| D10 | Git workflow | The skeleton run commits directly to `main`. From the start of implementation, every change goes through a branch and a pull request; no direct commits or pushes to `main`. |
-| D11 | Agent QA | A fresh-context verifier, separate from the implementer. A read-only spec reviewer. SPEC.md is the single source of truth for design. Halt after 2 failed fix attempts on the same issue (AGENTS.md section 7). |
+| D10 | Git workflow | The skeleton run committed directly to `main`. From the start of implementation, task branches merge into `integration` by pull request, and only a human merges `integration` into `main`; no direct commits or pushes to `main` (AGENTS.md section 8). |
+| D11 | Agent QA | A fresh-context verifier, separate from the implementer. The orchestrator reviews every task diff against SPEC (this replaced the separate spec-reviewer agent). SPEC.md is the single source of truth for design. Halt after 2 failed fix attempts on the same issue (AGENTS.md section 7). |
 | D12 | Commit attribution | Every commit made by an AI agent, under any account, ends with `AI-Model: <exact model name and version>` and `AI-Effort: <level>` trailers (AGENTS.md section 8). Any `Co-Authored-By:` trailer the tool adds stays as well. |
-| D13 | Screenshots | Captured by a human in the group, not an agent. Timing is O9. |
+| D13 | Screenshots | Captured by a human in the group, not an agent, after the UI is finished (O9). |
