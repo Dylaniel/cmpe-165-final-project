@@ -66,7 +66,7 @@ Every working session that used AI adds an entry to the log below (AGENTS.md sec
 ### 2026-11-29: T7.1, T7.2 Test results and calculation verification (PR #7)
 
 - Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
-- What was done: the implementer wrote `scripts/verify_calculations.py`, its tests, `docs/calc-verification.md` and `docs/test-results.md`. The orchestrator reviewed the diff, opened and merged PR #7, and recorded the verifier result in `docs/test-results.md`.
+- What was done: the implementer wrote `scripts/verify_calculations.py`, its tests, the generated part of `docs/calc-verification.md`, and the test record in `docs/test-results.md`. The verifier sections of both documents are the orchestrator's. The orchestrator reviewed the diff, opened and merged PR #7, and recorded the verifier result.
 - Verifier: PASS. 213 checks with 0 mismatches. The verifier broke the code in 15 ways, and the script caught 12. The orchestrator re-ran the 15 changes because the verifier's text and its table disagreed.
 - What a human reviewed: pending.
 
@@ -81,5 +81,5 @@ Every working session that used AI adds an entry to the log below (AGENTS.md sec
 ### 2026-11-29: Orchestrator side work and human input
 
 - Tool and model: Claude Code (desktop app), Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh.
-- What was done: the orchestrator checked two unusual data points with a web search. It also started one documentation-lookup agent and stopped it. Nothing from that agent was used. The orchestrator wrote no application code or tests in any task. It edited SPEC, TASKS and AGENTS and recorded results.
+- What was done: the orchestrator checked two unusual data points with a web search. It also started one documentation-lookup agent and stopped it. Nothing from that agent was used. The orchestrator wrote no application code or tests in any task. It edited SPEC, TASKS, AGENTS, this log and the README, recorded results, and used throwaway scripts outside the repo for checks.
 - What a human reviewed: the project owner wrote the implementation prompt with the group's decisions and answered the orchestrator's questions. Human review of the code, the documents and the final PR: pending.

@@ -2,7 +2,7 @@
 
 > **Educational only.** This app does not give financial advice, execute trades, or guarantee returns.
 
-CMPE 165 final project. **Status: the app, tests and verification are done. The report (written by the team), the slides, the screenshots and the Loom video are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
+CMPE 165 final project. **Status: the app, the automated tests and the calculation verification are done. The manual UI checklist, the report (written by the team), the slides, the screenshots and the Loom video are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
 
 ## Project description
 
@@ -72,7 +72,7 @@ python -m pytest
 python scripts/verify_calculations.py
 ```
 
-Use `python -m pytest` rather than bare `pytest`, so the repo root is on the import path. The second command recomputes every number the app shows with the standard library only, compares it with the app, and rewrites the generated part of [docs/calc-verification.md](docs/calc-verification.md) (no change if everything agrees). It exits with 0 if all values agree.
+Use `python -m pytest` rather than bare `pytest`, so the repo root is on the import path. The second command recomputes the returns, volatilities, scores, picks, allocations, final values, baseline and 10% scenario for four amounts with the standard library only, compares them with the app's functions, and rewrites the generated part of [docs/calc-verification.md](docs/calc-verification.md) (no change if everything agrees). It exits with 0 if all values agree.
 
 ## Dependencies
 
