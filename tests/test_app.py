@@ -455,3 +455,5 @@ def test_nfr2_usage_statistics_off():
 
     config = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
     assert config["browser"]["gatherUsageStats"] is False
+    # An explicit address stops Streamlit's external-IP lookup at start (NFR-2).
+    assert config["server"]["address"] == "localhost"

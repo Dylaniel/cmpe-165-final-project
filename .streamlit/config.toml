@@ -1,2 +1,8 @@
 [browser]
+# No usage statistics are sent to Streamlit (NFR-2).
 gatherUsageStats = false
+
+[server]
+# Bind to this computer only. Without an address, Streamlit looks up its external
+# IP over the network at start (NFR-2), and the app would be reachable from other machines.
+address = "localhost"
