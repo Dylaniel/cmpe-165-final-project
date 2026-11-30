@@ -37,6 +37,8 @@ def _read_csv(path: str | Path, required: tuple[str, ...], what: str) -> pd.Data
         df = pd.read_csv(p, dtype=str, keep_default_na=False, na_filter=False)
     except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError, OSError) as exc:
         raise ValueError(f"{what} file {p.name} could not be read: {exc}") from None
+    if not isinstance(df.index, pd.RangeIndex):
+        raise ValueError(f"{what} file {p.name} has rows with more fields than the header")
     missing = [c for c in required if c not in df.columns]
     if missing:
         raise ValueError(f"{what} file {p.name} is missing columns: {', '.join(missing)}")

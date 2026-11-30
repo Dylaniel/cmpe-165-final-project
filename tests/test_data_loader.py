@@ -260,3 +260,16 @@ def test_missing_file_message_shows_only_the_file_name(tmp_path):
     with pytest.raises(ValueError) as err:
         load_prices(tmp_path / "nope.csv")
     assert "nope.csv" in str(err.value) and str(tmp_path) not in str(err.value)
+
+
+@pytest.mark.parametrize("extra", [",9", ",9,9"])
+def test_first_row_with_more_fields_than_header_is_a_clear_error(tmp_path, extra):
+    pp = write(tmp_path / "p.csv", f"date,ticker,adj_close\n2026-01-05,AAA,1.5{extra}\n")
+    with pytest.raises(ValueError, match="more fields than the header"):
+        load_prices(pp)
+    head = "ticker,company_name,sector,sector_source"
+    mp = write(tmp_path / "m.csv", f"{head}\nAAA,A Co,S1,src{extra}\n")
+    with pytest.raises(ValueError, match="more fields than the header"):
+        load_metadata(mp)
+
+

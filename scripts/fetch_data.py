@@ -238,7 +238,8 @@ def _retry(func, what: str):
             return func()
         except Exception as exc:  # yfinance raises several types on rate limits
             last = exc
-            time.sleep(BACKOFF_SECONDS * (2**attempt))
+            if attempt < RETRIES - 1:
+                time.sleep(BACKOFF_SECONDS * (2**attempt))
     raise RuntimeError(f"{what} failed after {RETRIES} tries: {type(last).__name__}") from last
 
 
@@ -499,9 +500,7 @@ def main() -> None:
     meta_out = metadata[["ticker", "company_name", "sector", "sector_source"]]
     meta_out = meta_out.sort_values("ticker").reset_index(drop=True)
 
-    DATA_DIR.mkdir(exist_ok=True)
-    long.to_csv(DATA_DIR / "prices.csv", index=False, lineterminator="\n")
-    meta_out.to_csv(DATA_DIR / "metadata.csv", index=False, lineterminator="\n")
+    # Build the document first, so that nothing is written if this step fails.
     text = build_data_source_md(
         fetched=fetched,
         req_start=start,
@@ -514,6 +513,9 @@ def main() -> None:
         metadata=metadata,
         evidence=evidence,
     )
+    DATA_DIR.mkdir(exist_ok=True)
+    long.to_csv(DATA_DIR / "prices.csv", index=False, lineterminator="\n")
+    meta_out.to_csv(DATA_DIR / "metadata.csv", index=False, lineterminator="\n")
     (DATA_DIR / "DATA_SOURCE.md").write_text(text, encoding="utf-8", newline="\n")
     print(f"Wrote {n_rows} rows, {n_dates} dates, {clean.shape[1]} tickers.")
     print(f"First {first_date}, last {last_date}. Exclusions: {report.excluded or 'none'}.")
