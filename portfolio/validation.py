@@ -32,7 +32,7 @@ MSG_BAD_PROFILE = "Choose a risk profile: Conservative, Balanced, or Growth."
 _ACCEPTED = re.compile(r"[0-9]+(\.[0-9]{1,2})?")
 _NEGATIVE = re.compile(r"-[0-9]+(\.[0-9]+)?")
 _TOO_MANY_DECIMALS = re.compile(r"[0-9]+\.[0-9]{3,}")
-# The maximum has 12 digits before the point, so any longer whole part is
+# The maximum has 10 digits before the point, so any longer whole part is
 # above the maximum. Checking the length first keeps very long digit strings
 # away from int() and Decimal precision limits.
 _MAX_WHOLE_DIGITS = len(str(MAX_AMOUNT_CENTS // 100))
