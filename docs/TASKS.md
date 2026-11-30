@@ -86,7 +86,7 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 - [x] **T4.1** Implement `portfolio/data_loader.py`, and add `tests/test_data_loader.py`.
   - Satisfies: FR-4, FR-6, NFR-2. Depends on: T2.3.
   - Done when: it loads the committed snapshot, and tests cover each schema problem in SPEC section 5.
-- [ ] **T4.2** Implement `portfolio/analytics.py`.
+- [x] **T4.2** Implement `portfolio/analytics.py`.
   - Satisfies: FR-5, FR-6, FR-11, FR-13, FR-14, FR-16, AC-4, AC-5, AC-7 (calculation part), AC-8. Depends on: T4.1, T3.2.
   - Done when: `tests/test_analytics.py` and `tests/test_scenarios.py` pass, and the verifier has recomputed at least 3 values from the CSV.
 

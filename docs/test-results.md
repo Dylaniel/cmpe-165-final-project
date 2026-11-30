@@ -42,3 +42,20 @@ One entry per task, recorded by the orchestrator from the verifier's report (`do
 
 - First round: FAIL on one finding. A CSV whose first data row has more fields than the header raised `TypeError`. Fixed in `d96e35a` (attempt 1) and re-checked: PASS.
 - Not checked: live yfinance behavior, because the verifier had no network.
+
+### T4.2 Analytics: PASS
+
+- Date 2026-11-29, branch `task/T4.2-analytics`, commit `ad9bcdd`, PR #4. Verifier: Sonnet, medium effort.
+- `python -m pytest`: exit 0, 210 passed, 0 failed, 11 skipped (T5.1 placeholders only).
+
+| ID | Result | Evidence |
+|---|---|---|
+| FR-5, AC-4 | PASS | All 20 historical returns identical to an independent recomputation from `data/prices.csv`. |
+| FR-16 | PASS | All 20 volatilities agree; maximum difference 5.6e-17. |
+| FR-11, AC-5 | PASS | Four weighted portfolios, difference 0. |
+| FR-13, AC-7 (calculation part) | PASS | 16 equal-weight results agree with exact `Fraction` and `Decimal` arithmetic. Half-cent and maximum-amount cases correct. |
+| FR-14, AC-8 | PASS | 15,012 amounts agree with integer arithmetic, 0 mismatches. Loss plus remaining always equals the investment. |
+| FR-6 | PASS | Names and sectors equal `metadata.csv`. The result is sorted by ticker and does not depend on row order. |
+| NFR-1, NFR-3, SPEC 10.3 | PASS | Independent of dict order, integer cents, signatures and imports match. |
+
+- Not checked here: the on-screen part of AC-7 and AC-8 (T6.1).

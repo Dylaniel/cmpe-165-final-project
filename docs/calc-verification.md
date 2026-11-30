@@ -25,3 +25,50 @@ Historical returns from `data/prices.csv`, (last - first) / first, 2025-11-28 to
 | AAPL | 277.88189697265625 | 358.5400085449219 | 0.2902604036138505 |
 | KO | 71.22652435302734 | 97.4000015258789 | 0.3674681224528838 |
 | NVDA | 176.5769500732422 | 150.49000549316406 | -0.1477369756882625 |
+
+### T4.2 analytics (2026-11-29, commit `ad9bcdd`)
+
+Recomputed from `data/prices.csv` with `csv` and `math` only. The historical returns are identical to the app's for all 20 tickers. The last column is the volatility difference from the app.
+
+| Ticker | Historical return | Annualized volatility | Volatility difference |
+|---|---|---|---|
+| AAPL | 0.2902604036138505 | 0.25007049491708006 | 0 |
+| AEP | 0.0632259341815016 | 0.18533426453791457 | 2.8e-17 |
+| AMD | 0.9516389046443874 | 0.7552622636569009 | 0 |
+| AMZN | 0.08961492919600013 | 0.3475497061928803 | 0 |
+| COST | 0.24268743528432477 | 0.20357689313859872 | 0 |
+| DUK | 0.10145789875233101 | 0.16915013474586452 | 0 |
+| HD | 0.04338674739017712 | 0.27040745831710833 | 0 |
+| JNJ | 0.35964352534243305 | 0.21566604998539057 | 0 |
+| KO | 0.3674681224528838 | 0.19055335945196922 | 0 |
+| LLY | 0.30250464071883637 | 0.3529836323756055 | 5.6e-17 |
+| MCD | -0.0703315765697937 | 0.2073212517652049 | 0 |
+| MRK | 0.38767256011786955 | 0.2993132749532324 | 0 |
+| MSFT | 0.01000959432593278 | 0.34070694816294184 | 0 |
+| NEE | 0.013343344299892155 | 0.2135782037709198 | 2.8e-17 |
+| NVDA | -0.14773697568826252 | 0.5234684942291871 | 0 |
+| PG | 0.20057607458129992 | 0.2102264893764514 | 0 |
+| SO | 0.0774179815944988 | 0.1803030759561961 | 0 |
+| TSLA | -0.07013509190780154 | 0.4739442773767068 | 0 |
+| UNH | 0.09399635100296115 | 0.3670376779838857 | 0 |
+| WMT | 0.2148303064015656 | 0.25991273020096983 | 0 |
+
+Portfolio returns (recomputed value = app value, difference 0):
+
+| Portfolio | Return |
+|---|---|
+| Equal weights on AAPL, AEP, AMD, AMZN | 0.34868504290893493 |
+| 40/30/20/10 on the same four | 0.3343612155484682 |
+| Inverse volatility on the same four | 0.22210577944644044 |
+| Equal weights on all 20 | 0.17607655548674442 |
+
+Equal-weight estimated final values in cents (recomputed value = app value):
+
+| Investment | 4 tickers | 20 tickers |
+|---|---|---|
+| $1,000.00 | 134869 | 117608 |
+| $1.00 | 135 | 118 |
+| $12,345.67 | 1665042 | 1451945 |
+| $1,000,000,000.00 | 134868504291 | 117607655549 |
+
+10% scenario: 15,012 amounts compared with integer arithmetic, 0 mismatches.
