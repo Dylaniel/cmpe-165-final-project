@@ -105,10 +105,10 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 
 ## Phase 7: Verification artifacts
 
-- [ ] **T7.1** Complete `docs/test-results.md`: full `python -m pytest` results, the AC-to-test mapping, and the manual checklist for a human to complete.
+- [x] **T7.1** Complete `docs/test-results.md`: full `python -m pytest` results, the AC-to-test mapping, and the manual checklist for a human to complete.
   - Satisfies: AC-1 to AC-8 (evidence). Depends on: T6.1.
   - Done when: every AC has a recorded result.
-- [ ] **T7.2** Complete `docs/calc-verification.md`: independent recomputation from the snapshot, written by `scripts/verify_calculations.py` (which recomputes without importing `portfolio`, then compares with the app's functions).
+- [x] **T7.2** Complete `docs/calc-verification.md`: independent recomputation from the snapshot, written by `scripts/verify_calculations.py` (which recomputes without importing `portfolio`, then compares with the app's functions).
   - Satisfies: AC-4, AC-5, AC-7, AC-8 (evidence). Depends on: T6.1.
   - Done when: at least 3 stock returns, 1 portfolio return, 1 allocation, 1 baseline and 1 scenario are recomputed and match.
 

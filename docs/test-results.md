@@ -225,3 +225,38 @@ One entry per task, recorded by the orchestrator from the verifier's report (`do
 Assignment section 9, minimum acceptance criteria: all 12 met.
 
 - Not checked here: a start with the network physically off (M-1), and the rest of the manual checklist (a human completes it). The orchestrator looked at the layout in a browser at 1200 px wide.
+
+### T7.1, T7.2 Verification artifacts: PASS
+
+- Date 2026-11-29, branch `task/T7.1-verification`, full check at commit `c62a9f1`, re-check at `2c67796`, PR #7. Verifier: Sonnet, medium effort.
+- `python -m pytest`: exit 0, 391 passed, 0 failed, 0 skipped. The verifier ran it on Python 3.12.10; the run recorded above used 3.14.4.
+
+| Item | Result | Evidence |
+|---|---|---|
+| T7.2 recomputation | PASS | No `portfolio`, pandas or network. 213 checks, 0 mismatches. A re-run leaves `git status` clean. |
+| T7.2 error detection | PASS | 12 of 15 deliberate changes to `portfolio/` caught, see below. |
+| T7.1 | PASS | Counts match collection, every named test exists, and every expected value in the manual checklist (M-2 to M-7) agrees with the app. |
+
+Deliberate changes, one at a time in a copy (mismatches reported by the script):
+
+| Change | Mismatches |
+|---|---|
+| Conservative lambda 1.5 to 1.0 | 61 |
+| Balanced lambda 0.5 to 0.6 | 20 |
+| Population instead of sample standard deviation | 60 |
+| 250 instead of 252 trading days | 60 |
+| Final value rounded down | 14 |
+| Decline 9% instead of 10% | 8 |
+| Scenario applied to another base | 8 |
+| Scenario loss rounded down | 2 |
+| Allocation tie-break reversed | 2 |
+| Growth weights changed | 16 |
+| Sector cap 2 to 1 | 88 |
+| Forced-sector rule removed | 41 |
+| Sector cap 2 to 3 | 0 (not caught) |
+| Selection tie-break reversed | 0 (not caught) |
+| Final value rounded half-even | 0 (not caught) |
+
+- The last three can't show up in the fixed snapshot. Unit tests catch all three (see "Known limits of the testing").
+- The verifier's prose gave other totals (11, and later 13 of 16) than its own table (12 of 15). The orchestrator re-ran the 15 changes above: 12 of 15, with the same mismatch counts.
+- Not checked: the manual checklist itself.
