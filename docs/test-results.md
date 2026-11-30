@@ -16,13 +16,13 @@ The independent recomputation of the numbers from the snapshot is in [calc-verif
 | Item | Value |
 |---|---|
 | Date | 2026-11-29 |
-| Commit tested | `5d7781a` (the last code commit; the documentation commit that records this run comes after it and changes no code) |
+| Commit tested | `bf95d7b` (the last code commit; the documentation commit that records this run comes after it and changes no code) |
 | Python | 3.14.4 |
 | Operating system | Windows 11 (run from Git Bash) |
 | Command | `python -m pytest -v` (from the repo root, in the project's `.venv`) |
 | Exit code | 0 |
-| Result | 389 passed, 0 failed, 0 skipped |
-| Duration | 22.34 s |
+| Result | 391 passed, 0 failed, 0 skipped |
+| Duration | 23.22 s |
 
 Tests per file:
 
@@ -37,8 +37,8 @@ Tests per file:
 | `tests/test_scenarios.py` | 27 | Equal-weight comparison and the 10% decline scenario, including half-cent and extreme amounts (FR-13, FR-14, AC-7, AC-8). |
 | `tests/test_strategies.py` | 89 | Scores, selection rules (sector cap, forced fourth sector, ties), the three weighting rules, explanation text, end-to-end suggestions on the snapshot (FR-8 to FR-12, FR-15, AC-1, AC-2). |
 | `tests/test_app.py` | 60 | Headless UI with Streamlit `AppTest`: page content, each invalid input, each profile's display, odd amounts, formatting helpers, no network library, usage statistics off (FR-1 to FR-16 display, AC-6, NFR-2). |
-| `tests/test_verify_calculations.py` | 28 | The verification script: no `portfolio` or pandas import in the recomputation, agreement with the app, wrong, missing, empty or different values are reported with exit code 1 and no traceback, marker handling, repeatable output, the real command run in a temporary copy of the tree, the committed `calc-verification.md` is up to date (T7.2). |
-| **Total** | **389** | |
+| `tests/test_verify_calculations.py` | 30 | The verification script: no `portfolio` or pandas import in the recomputation, agreement with the app, wrong, missing, empty or different values are reported with exit code 1 and no traceback, marker handling, repeatable output, the real command run in a temporary copy of the tree, the committed `calc-verification.md` is up to date (T7.2). |
+| **Total** | **391** | |
 
 ## AC-to-test mapping
 
@@ -47,13 +47,13 @@ Test names are in the file named in the cell. "Verifier" refers to the entries i
 | AC | Test functions | Verifier evidence | Result |
 |---|---|---|---|
 | AC-1: four distinct stocks | `test_strategies.py`: `test_ac1_exactly_four_stocks_for_every_profile`, `test_ac1_ac2_hold_on_forcing_and_three_sector_universes`, `test_snapshot_ac1_ac2_every_profile`. UI: `test_app.py::test_valid_submit_holdings_comparison_and_scenario` | T5.1 (10,502 amounts per profile) and T6.1 (display) | PASS |
-| AC-2: at least three sectors | `test_strategies.py`: `test_ac2_at_least_three_sectors_for_every_profile`, `test_ac1_ac2_hold_on_forcing_and_three_sector_universes`, `test_snapshot_ac1_ac2_every_profile`, `test_selection_caps_two_per_sector`, `test_fourth_pick_forces_new_sector`. UI: `test_valid_submit_holdings_comparison_and_scenario` | T5.1, T6.1 | PASS |
-| AC-3: cents sum to the input, basis points to 10,000 | `test_allocation.py`: `test_ac3_allocations_sum_to_input_cents_random_weights`, `test_ac3_allocations_sum_to_input_cents_equal_and_growth_weights`, `test_ac3_allocations_sum_at_both_bounds`, `test_ac3_basis_points_sum_to_10000`, `test_ac3_basis_points_sum_to_10000_equal_and_growth_weights`, `test_ac3_every_profile_random_amounts_on_snapshot`, `test_ac3_every_profile_random_amounts`, `test_ac3_each_amount_within_one_cent_of_exact_share`. UI: `test_app.py::test_odd_amounts_totals_are_exact`, `test_conservative_percentages_total_100` | T3.1, T3.2 (11,916 seeded cases), T5.1, T6.1; recomputation in `calc-verification.md` | PASS |
+| AC-2: at least three sectors | `test_strategies.py`: `test_ac2_at_least_three_sectors_for_every_profile`, `test_ac1_ac2_hold_on_forcing_and_three_sector_universes`, `test_snapshot_ac1_ac2_every_profile`, `test_selection_caps_two_per_sector`, `test_fourth_pick_forces_new_sector`. UI: `test_app.py::test_valid_submit_holdings_comparison_and_scenario` | T5.1, T6.1 | PASS |
+| AC-3: cents sum to the input, basis points to 10,000 | `test_allocation.py`: `test_ac3_allocations_sum_to_input_cents_random_weights`, `test_ac3_allocations_sum_to_input_cents_equal_and_growth_weights`, `test_ac3_allocations_sum_at_both_bounds`, `test_ac3_basis_points_sum_to_10000`, `test_ac3_basis_points_sum_to_10000_equal_and_growth_weights`, `test_ac3_every_profile_random_amounts_on_snapshot`, `test_ac3_every_profile_random_amounts`, `test_ac3_each_amount_within_one_cent_of_exact_share`. UI: `test_app.py::test_odd_amounts_totals_are_exact`, `test_app.py::test_conservative_percentages_total_100` | T3.1, T3.2 (11,916 seeded cases), T5.1, T6.1; recomputation in `calc-verification.md` | PASS |
 | AC-4: historical return matches a hand calculation | `test_analytics.py`: `test_ac4_historical_return_hand_values`, `test_ac4_historical_return_matches_csv_for_all_20_tickers`, `test_ac4_historical_return_verifier_literals` | T4.2 (all 20 tickers); `calc-verification.md` (all 20, within 1e-12) | PASS |
 | AC-5: portfolio return is the weighted sum | `test_analytics.py`: `test_ac5_portfolio_return_is_weighted_sum`, `test_ac5_portfolio_return_matches_exact_reference_on_snapshot`, `test_ac5_portfolio_return_is_independent_of_dict_order` | T4.2, T5.1; `calc-verification.md` (three profiles, worked example) | PASS |
-| AC-6: every invalid input rejected with its message, no crash | `test_validation.py`: every `test_ac6_*` function (rows of SPEC 9.2, hostile strings) and `test_ac6_every_invalid_input_has_a_message`. UI: `test_app.py::test_ac6_invalid_amount_shows_message_and_no_suggestion` (one case per invalid row), `test_ac6_invalid_after_valid_leaves_no_stale_results` | T3.1 (all 21 rows), T6.1 (UI) | PASS for the automated part. The manual check M-3 is pending. |
+| AC-6: every invalid input rejected with its message, no crash | `test_validation.py`: every `test_ac6_*` function (rows of SPEC 9.2, hostile strings) and `test_ac6_every_invalid_input_has_a_message`. UI: `test_app.py::test_ac6_invalid_amount_shows_message_and_no_suggestion` (one case per invalid row), `test_app.py::test_ac6_invalid_after_valid_leaves_no_stale_results` | T3.1 (all 21 rows), T6.1 (UI) | PASS for the automated part. The manual check M-3 is pending. |
 | AC-7: equal-weight comparison | `test_scenarios.py`: `test_ac7_equal_weight_hand_worked_dollar_result`, `test_ac7_equal_weight_return_and_final_value`, `test_ac7_equal_weight_nvda_ko_literal_pair`, `test_ac7_equal_weight_accepts_any_ticker_list`, `test_ac7_single_ticker_equal_weight_is_that_stocks_return`. UI: `test_app.py::test_valid_submit_holdings_comparison_and_scenario` | T4.2, T6.1; `calc-verification.md` (baseline for every profile and amount) | PASS |
-| AC-8: 10% scenario | `test_scenarios.py`: `test_ac8_loss_is_ten_percent_rounded_half_up`, `test_ac8_minimum_and_maximum_amounts`, `test_ac8_loss_and_remaining_sum_to_investment`, `test_ac8_half_up_matches_integer_arithmetic`. UI: `test_app.py::test_valid_submit_holdings_comparison_and_scenario`, `test_odd_amounts_totals_are_exact` | T4.2 (15,012 amounts), T6.1; `calc-verification.md` (four amounts) | PASS |
+| AC-8: 10% scenario | `test_scenarios.py`: `test_ac8_loss_is_ten_percent_rounded_half_up`, `test_ac8_minimum_and_maximum_amounts`, `test_ac8_loss_and_remaining_sum_to_investment`, `test_ac8_half_up_matches_integer_arithmetic`. UI: `test_app.py::test_valid_submit_holdings_comparison_and_scenario`, `test_app.py::test_odd_amounts_totals_are_exact` | T4.2 (15,012 amounts), T6.1; `calc-verification.md` (four amounts) | PASS |
 
 ## Assignment section 9 mapping
 
@@ -68,7 +68,7 @@ The 12 minimum acceptance criteria of the assignment (section 9), in the assignm
 | 5 | Suggest four stocks | AC-1 tests above | Verifier T5.1, T6.1; M-4 | PASS (M-4 pending) |
 | 6 | Include at least three sectors | AC-2 tests above | Verifier T5.1, T6.1; M-4 | PASS (M-4 pending) |
 | 7 | Allocate 100% of the investment | AC-3 tests above. `test_app.py::test_conservative_percentages_total_100` | Verifier T3.1, T5.1; M-4 | PASS (M-4 pending) |
-| 8 | Display percentage and dollar allocations | `test_app.py::test_valid_submit_holdings_comparison_and_scenario`, `test_odd_amounts_totals_are_exact`. `test_strategies.py::test_explanation_weights_match_basis_points_and_total_100` | Verifier T6.1; M-4 | PASS (M-4 pending) |
+| 8 | Display percentage and dollar allocations | `test_app.py::test_valid_submit_holdings_comparison_and_scenario`, `test_app.py::test_odd_amounts_totals_are_exact`. `test_strategies.py::test_explanation_weights_match_basis_points_and_total_100` | Verifier T6.1; M-4 | PASS (M-4 pending) |
 | 9 | Compare the suggestion with an equal-weight portfolio | AC-7 tests above | `calc-verification.md`; M-6 | PASS (M-6 pending) |
 | 10 | Include the 10% decline scenario | AC-8 tests above | `calc-verification.md`; M-6 | PASS (M-6 pending) |
 | 11 | Handle invalid inputs | AC-6 tests above. `test_app.py::test_broken_dataset_shows_error_not_traceback` | Verifier T3.1, T6.1; M-3 | PASS (M-3 pending) |
@@ -90,6 +90,10 @@ The 12 minimum acceptance criteria of the assignment (section 9), in the assignm
 
 - The live data fetch (`scripts/fetch_data.py` talking to Yahoo Finance) is not covered by tests. Its pure functions are tested, and the committed snapshot is checked by `tests/test_data_loader.py` and by the verifier (T2.3). A verifier had no network, so the fetch itself was run only once, by an AI agent (the T2.2 implementer), for task T2.3.
 - The manual checklist M-1 to M-7 has not been completed yet. The assignment items that depend on it are marked "pending" above.
+- Mutation check by the verifier: the code was broken on purpose in 15 ways (one at a time, in a copy), and `scripts/verify_calculations.py` caught 12. It cannot catch the other 3, because the fixed snapshot never exercises them: the 2-per-sector cap raised to 3, the reversed selection tie-break, and half-even instead of half-up rounding of the final value. The unit tests do catch all three. Applying each change alone in a temporary copy outside the repo and running the suite there, these tests failed (the three `test_verify_calculations.py` tests that read `docs/` also failed in the copy only because `docs/` was not copied, so they are left out):
+  - Cap raised to 3 (`MAX_PER_SECTOR = 3`): 22 tests in `test_strategies.py` and `test_app.py`, among them `test_selection_caps_two_per_sector` (all 3 profiles), `test_hand_checked_picks_per_profile`, `test_fourth_pick_forces_new_sector`, `test_random_universes_match_independent_oracle`, and `test_app.py::test_initial_page_has_strategy_and_limitations`.
+  - Reversed tie-break (ties broken by descending ticker): `test_strategies.py::test_score_ties_broken_by_ticker` and `test_random_universes_match_independent_oracle`.
+  - Half-even rounding in `estimated_final_value_cents` (the scenario loss still uses half-up): `test_analytics.py::test_estimated_final_value_rounds_half_up` and `test_estimated_final_value_half_cent_with_negative_return_rounds_up`.
 - The UI tests use Streamlit `AppTest`, which does not run a browser. Layout, colors, column widths and how the tables look are not tested. The orchestrator looked at the layout in a browser at one width only (1200 px).
 - The tables in the UI show preformatted text (for example `$1,351.36` and `35.14%`). If a user sorts a column in the browser, it sorts as text, not as a number.
 - The tests compare the app with calculations written inside this project. The independence rests on the recomputation code being separate (it does not import `portfolio`) and on the fresh-context verifier, not on an outside tool such as a spreadsheet.
