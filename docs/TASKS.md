@@ -38,7 +38,7 @@ Related tasks are implemented together, on one branch with one PR:
 - [x] **T0.4** Module stubs (`portfolio/`, `app.py`, `scripts/fetch_data.py`) and placeholder tests.
   - Satisfies: SPEC section 10.3 interfaces (stubs only).
   - Done when: smoke tests pass, every other test is skipped, and there are no collection errors.
-- [ ] **T0.5** Implementation setup: record the group's decisions in SPEC and here, add the implementer role, update the verifier role, move spec review to the orchestrator, add the `integration` branch workflow.
+- [x] **T0.5** Implementation setup: record the group's decisions in SPEC and here, add the implementer role, update the verifier role, move spec review to the orchestrator, add the `integration` branch workflow.
   - Satisfies: D10, D11. Depends on: T0.3.
   - Done when: the PR is merged into `integration`.
 

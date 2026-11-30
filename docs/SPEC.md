@@ -182,8 +182,8 @@ Rules (D5, D6):
 - Weights are normalized to sum to 1 before any money math: `w_i = raw_i / Σ raw`. `normalize_weights` rejects empty input, negative or non-finite weights, and an all-zero total with `ValueError`.
 - A single cent value derived from a multiplication (estimated final value, scenario loss) uses `Decimal` with `ROUND_HALF_UP` (section 4).
 - Allocations use the largest-remainder method instead of rounding each holding:
-  1. Exact share: `share_i = total × w_i / Σ_j w_j`, computed with `Decimal` in a local context of 50 significant digits. Convert each float weight exactly with `Decimal(w_i)`. Dividing by the sum again removes float drift, so the shares add up to the total.
-  2. Floor: `base_i = floor(share_i)` (`ROUND_FLOOR`). Remainder: `rem_i = share_i − base_i`.
+  1. Exact share: `share_i = total × w_i / Σ_j w_j`, computed with exact rational arithmetic (`fractions.Fraction`). Convert each float weight exactly with `Fraction(w_i)`. Dividing by the sum again removes float drift, so the shares add up to the total exactly. (The skeleton said `Decimal` with 50 digits. Rounding there could push a whole-cent share just below its value and break step 3, for example 3 cents split three ways. The final amounts are the same.)
+  2. Floor: `base_i = floor(share_i)`. Remainder: `rem_i = share_i − base_i`. Both are exact.
   3. Leftover: `L = total − Σ base_i`, an integer with `0 ≤ L < n`. The implementation asserts this.
   4. Give one extra cent each to the `L` holdings with the largest `rem_i`. Break ties by ticker, alphabetical.
   5. The amounts sum to `total` exactly.
