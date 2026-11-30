@@ -70,12 +70,12 @@ Every working session that used AI adds an entry to the log below (AGENTS.md sec
 - Verifier: PASS. 213 checks with 0 mismatches. The verifier broke the code in 15 ways, and the script caught 12. The orchestrator re-ran the 15 changes because the verifier's text and its table disagreed.
 - What a human reviewed: pending.
 
-### 2026-11-29: T8.3, T8.6 README and this log (this PR)
+### 2026-11-29 and 2026-11-30: T8.3, T8.6 README and this log (PR #8)
 
-- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
 - What was done: the implementer updated `README.md` and `docs/report/README.md`, and added these entries. Team names, the report, the slides link, the Loom link and screenshots are left as `TODO (team)` markers.
 - Misalignment, corrected on 2026-11-30: SPEC O2 and task T8.1 wrongly said that agents draft the final report. The orchestrator had recorded this from the implementation prompt and it slipped under the radar, so the implementer also wrote a report draft, outside the repo. The draft was never committed, was not used, and was discarded on the project owner's instruction. The team writes the report.
-- Verifier: none yet.
+- Verifier: PASS. No inaccurate statement found, and the Git Bash setup steps worked in a fresh copy.
 - What a human reviewed: the project owner caught the misalignment and had it corrected. The rest is pending, and the team must fill in the markers.
 
 ### 2026-11-29: Orchestrator side work and human input

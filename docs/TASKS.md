@@ -120,7 +120,7 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 - [ ] **T8.2** Presentation slides in `docs/slides/`. Teammates own the slides and the presentation; agents do not make slides (O2). Deadline: O1.
   - Satisfies: A§7, A§8. Depends on: T7.1.
   - Done when: no more than 10 slides cover every A§8 item, are in `docs/slides/`, and are linked from `README.md`.
-- [ ] **T8.3** Final `README.md`.
+- [ ] **T8.3** Final `README.md`. Agent part done and verified (PR #8). Open: team names, report, slides, Loom link and screenshots (human items).
   - Satisfies: A§7. Depends on: T1.8, T2.4, T8.1, T8.2, T8.5.
   - Done when: every A§7 README item is filled in, with no TBD left: team names (O8), data source, and the report, slides and Loom links.
 - [ ] **T8.4** Screenshots in `docs/screenshots/`. Done by a human in the group, not an agent (D13), after T6.1 (O9).
@@ -129,7 +129,7 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 - [ ] **T8.5** Record the Loom video and add its link to `README.md`. Human task. Deadline: O1.
   - Satisfies: A§7, A§8. Depends on: T6.1.
   - Done when: a video of no more than 1 minute shows the app running, and its link is in `README.md`.
-- [ ] **T8.6** Complete the AI-use disclosure.
+- [ ] **T8.6** Complete the AI-use disclosure. Entries are complete through 2026-11-30 (PR #8). Open until the last working session.
   - Satisfies: A§7. Depends on: nothing.
   - Done when: `docs/AI_USE.md` has an entry for every working session.
 

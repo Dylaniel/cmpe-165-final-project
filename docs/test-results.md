@@ -260,3 +260,19 @@ Deliberate changes, one at a time in a copy (mismatches reported by the script):
 - The last three can't show up in the fixed snapshot. Unit tests catch all three (see "Known limits of the testing").
 - The verifier's prose gave other totals (11, and later 13 of 16) than its own table (12 of 15). The orchestrator re-ran the 15 changes above: 12 of 15, with the same mismatch counts.
 - Not checked: the manual checklist itself.
+
+### T8.3, T8.6 README and AI-use log: PASS
+
+- Date 2026-11-30, branch `task/T8.3-docs`, commit `925b81c`, PR #8. Verifier: Sonnet, medium effort.
+- `python -m pytest`: exit 0, 391 passed, 0 failed, 0 skipped (Python 3.14.4). In a fresh copy on Python 3.12.10: 391 passed.
+
+| Item | Result | Evidence |
+|---|---|---|
+| README against assignment section 7 | PASS | Every item is present or an honest placeholder (team names, report, slides, Loom link, screenshots). |
+| README facts | PASS | Checked against `app.py`, the CSVs, `data/DATA_SOURCE.md`, the installed packages and the Streamlit source. |
+| Setup | PASS | Git Bash steps followed in a fresh copy: install, tests, calculation check, server health check. |
+| Links | PASS | All relative links in 7 documents resolve. |
+| Report ownership | PASS | No file assigns the report to agents. No `report.md` exists. |
+| AI-use log | PASS | PR numbers, models, efforts and numbers agree with the git history and the records. |
+
+- Not checked: the PowerShell and macOS/Linux setup steps (read only), a real first-start email prompt, and log statements that git can't show.
