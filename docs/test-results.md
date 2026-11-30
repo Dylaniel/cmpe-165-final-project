@@ -59,3 +59,16 @@ One entry per task, recorded by the orchestrator from the verifier's report (`do
 | NFR-1, NFR-3, SPEC 10.3 | PASS | Independent of dict order, integer cents, signatures and imports match. |
 
 - Not checked here: the on-screen part of AC-7 and AC-8 (T6.1).
+
+### T5.1 Strategies: PASS
+
+- Date 2026-11-29, branch `task/T5.1-strategies`, commit `43725bd`, PR #5. Verifier: Sonnet, medium effort.
+- `python -m pytest`: 301 passed, 0 failed, 0 skipped. The verifier read the result from the summary line; the exit code 0 was confirmed on `integration` after the merge.
+
+| ID | Result | Evidence |
+|---|---|---|
+| AC-1, AC-2, AC-3 (every profile) | PASS | 10,502 amounts per profile, 0 violations. Sector labels from `metadata.csv`. |
+| FR-8, FR-9 | PASS | 9,000 random universes against an independent implementation, 0 differences; the cap and the forced 4th pick were exercised in 1,387 of them. |
+| FR-10, FR-11 | PASS | 12 profile and amount combinations identical to an independent recomputation. |
+| FR-12, SPEC 6.4 | PASS | All 12 pick lines equal independently built strings. Weights shown sum to 100.00%. |
+| NFR-1, NFR-3, NFR-5, O3, SPEC 10.3 | PASS | Identical over shuffled input, no float money, no network or AI, parameters as in SPEC 6.2. |

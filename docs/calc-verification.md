@@ -72,3 +72,28 @@ Equal-weight estimated final values in cents (recomputed value = app value):
 | $1,000,000,000.00 | 134868504291 | 117607655549 |
 
 10% scenario: 15,012 amounts compared with integer arithmetic, 0 mismatches.
+
+### T5.1 strategies (2026-11-29, commit `43725bd`)
+
+Recomputed from the two CSVs with the standard library only, for $1,000.00. Every value equals the app's (difference 0).
+
+| Profile | Rank | Ticker | Score | Weight (bp) | Cents |
+|---|---|---|---|---|---|
+| Conservative | 1 | KO | 0.081638 | 3047 | 30467 |
+| Conservative | 2 | JNJ | 0.036144 | 2692 | 26920 |
+| Conservative | 3 | MRK | -0.061297 | 1940 | 19397 |
+| Conservative | 4 | AAPL | -0.084845 | 2321 | 23216 |
+| Balanced | 1 | AMD | 0.574008 | 2500 | 25000 |
+| Balanced | 2 | KO | 0.272191 | 2500 | 25000 |
+| Balanced | 3 | JNJ | 0.251811 | 2500 | 25000 |
+| Balanced | 4 | MRK | 0.238016 | 2500 | 25000 |
+| Growth | 1 | AMD | 0.951639 | 4000 | 40000 |
+| Growth | 2 | MRK | 0.387673 | 3000 | 30000 |
+| Growth | 3 | KO | 0.367468 | 2000 | 20000 |
+| Growth | 4 | JNJ | 0.359644 | 1000 | 10000 |
+
+| Profile | Portfolio return | Estimated final value (cents) |
+|---|---|---|
+| Conservative | 0.3513560823649263 | 135136 |
+| Balanced | 0.5166057781393935 | 151661 |
+| Growth | 0.6064153069179359 | 160642 |

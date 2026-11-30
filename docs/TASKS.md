@@ -92,7 +92,7 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 
 ## Phase 5: Strategies
 
-- [ ] **T5.1** Implement `portfolio/strategies.py`.
+- [x] **T5.1** Implement `portfolio/strategies.py`.
   - Satisfies: FR-8, FR-9, FR-10, FR-11, FR-12, AC-1, AC-2, AC-3 (every-profile part). Depends on: T1.3, T3.2, T4.2.
   - Done when: `tests/test_strategies.py` and the every-profile part of AC-3 pass. The λ values are final (O3).
 
