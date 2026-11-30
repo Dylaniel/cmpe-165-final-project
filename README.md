@@ -78,7 +78,13 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Data source
 
-TBD: written when the snapshot is fetched (task T2.4). The planned source is yfinance. The app reads only a committed CSV snapshot in [data/](data/) and never fetches data at runtime. The source, fetch date, exact period (O6), tickers (O5), sector source and cleaning steps will be in `data/DATA_SOURCE.md`.
+- Source: Yahoo Finance through yfinance 1.8.0, fetched once on 2026-11-30 (US Eastern) with `scripts/fetch_data.py`. The app reads only the committed CSV snapshot in [data/](data/) and never fetches data at runtime.
+- Period: 2025-11-28 to 2026-11-27 (requested 2025-11-27 to 2026-11-27, the most recent completed trading day before the fetch and the same date one year earlier). 251 trading dates, 5,020 rows.
+- Stocks: 20 tickers in 5 sectors (SPEC section 5.7): AAPL, MSFT, NVDA, AMD, AMZN, TSLA, HD, MCD, JNJ, LLY, UNH, MRK, PG, KO, WMT, COST, NEE, DUK, SO, AEP.
+- Prices: the `Adj Close` column (split and dividend adjusted), unrounded.
+- Sector labels: the `sector` field of yfinance `Ticker.info`, never relabeled. None differs from SPEC section 5.7.
+- Cleaning: align to common trading dates, exclude tickers missing the first or last date, fill at most single missing days. Result: no exclusions and no fills.
+- Details: [data/DATA_SOURCE.md](data/DATA_SOURCE.md).
 
 ## Report
 
