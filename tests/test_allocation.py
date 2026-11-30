@@ -219,3 +219,47 @@ def test_equal_weights_rejects_empty_and_duplicates():
         equal_weights([])
     with pytest.raises(ValueError):
         equal_weights(["A", "B", "A"])
+
+
+def test_ac3_every_profile_random_amounts_on_snapshot():
+    from portfolio.analytics import analyze_universe
+    from portfolio.data_loader import load_metadata, load_prices
+    from portfolio.models import RiskProfile
+    from portfolio.strategies import get_strategy
+
+    universe = analyze_universe(load_prices(), load_metadata())
+    amounts = random_amounts(random.Random(SEED))
+    assert len(amounts) >= 10_000 + 2
+    for profile in RiskProfile:
+        strategy = get_strategy(profile)
+        weights = strategy.weights(strategy.select(universe))
+        assert sum(weights_to_basis_points(weights).values()) == 10_000
+        for amount in amounts:
+            assert sum(allocate_cents(amount, weights).values()) == amount
+
+
+def test_ac3_every_profile_random_amounts():
+    # Real weights from every profile's strategy on a synthetic universe.
+    from portfolio.models import RiskProfile, StockStats
+    from portfolio.strategies import get_strategy
+
+    universe = [
+        StockStats("AAA", "AAA Corp", "Technology", 0.31, 0.27),
+        StockStats("BBB", "BBB Corp", "Technology", 0.22, 0.19),
+        StockStats("CCC", "CCC Corp", "Healthcare", 0.12, 0.13),
+        StockStats("DDD", "DDD Corp", "Utilities", 0.07, 0.09),
+        StockStats("EEE", "EEE Corp", "Financials", 0.05, 0.17),
+        StockStats("FFF", "FFF Corp", "Healthcare", 0.16, 0.41),
+    ]
+    amounts = random_amounts(random.Random(SEED))
+    assert len(amounts) >= 10_000 + 2  # 10,000 random plus the minimum and maximum
+    assert amounts[:2] == [MIN_CENTS, MAX_CENTS]
+    for profile in RiskProfile:
+        strategy = get_strategy(profile)
+        weights = strategy.weights(strategy.select(universe))
+        assert len(weights) == 4
+        assert sum(weights_to_basis_points(weights).values()) == 10_000
+        for amount in amounts:
+            cents = allocate_cents(amount, weights)
+            assert sum(cents.values()) == amount
+            assert all(c >= 0 for c in cents.values())
