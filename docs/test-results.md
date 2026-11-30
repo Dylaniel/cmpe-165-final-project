@@ -26,3 +26,19 @@ One entry per task, recorded by the orchestrator from the verifier's report (`do
 
 - Recomputed: $1,000.00 at 1/3, 1/3, 1/6, 1/6 gives 33333, 33333, 16667, 16667 cents and 3333, 3333, 1667, 1667 bp. The app's values are the same.
 - Not checked here: manual check M-3 (UI), and AC-3 for every profile (T5.1).
+
+### T2.2 to T2.4, T4.1 Data snapshot and loader: PASS (after one fix round)
+
+- Date 2026-11-29, branch `task/T2.2-data-snapshot`, commit `d96e35a`, PR #3. Verifier: Sonnet, medium effort.
+- `python -m pytest`: exit 0, 128 passed, 0 failed, 20 skipped (placeholders of later tasks only).
+
+| Item | Result | Evidence |
+|---|---|---|
+| T2.2 | PASS | Period rule and cleaning rules checked on the verifier's own synthetic frames. |
+| T2.3, FR-4 | PASS | Checked without importing `portfolio`: 20 tickers x 251 dates, sorted, no duplicates, finite positive prices. The only missing weekdays are NYSE holidays. |
+| T2.4, FR-6 | PASS | Every SPEC 5.3 item is in `data/DATA_SOURCE.md`, its numbers agree with the CSVs, and the text equals the script's output. |
+| T4.1 | PASS | Every schema rule broken on purpose and rejected with a clear message. All 5,020 loaded prices equal a direct CSV read. |
+| NFR-2 | PASS | No network imports in `portfolio/`. |
+
+- First round: FAIL on one finding. A CSV whose first data row has more fields than the header raised `TypeError`. Fixed in `d96e35a` (attempt 1) and re-checked: PASS.
+- Not checked: live yfinance behavior, because the verifier had no network.

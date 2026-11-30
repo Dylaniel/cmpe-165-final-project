@@ -62,13 +62,13 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 - [x] **T2.1** Propose a ticker list for group review (O5): up to 20 tickers, at least 3 sectors, a one-line rationale per ticker. Superseded: the group approved the list in SPEC section 5.7 directly, without per-ticker rationales.
   - Satisfies: FR-4, FR-6, FR-9. Depends on: nothing.
   - Done when: the proposal is posted for the group (for example in a PR), and the group's decision is recorded in T1.5.
-- [ ] **T2.2** Implement `scripts/fetch_data.py` (SPEC section 5).
+- [x] **T2.2** Implement `scripts/fetch_data.py` (SPEC section 5).
   - Satisfies: FR-4, FR-6, NFR-2. Depends on: T1.5, T1.6.
   - Done when: the script writes `prices.csv`, `metadata.csv` and `DATA_SOURCE.md` in the section 5 format, and the yfinance price-column check (section 5.5) is documented.
-- [ ] **T2.3** Run the fetch once and commit the snapshot.
+- [x] **T2.3** Run the fetch once and commit the snapshot.
   - Satisfies: FR-4. Depends on: T2.2.
   - Done when: `data/prices.csv` and `data/metadata.csv` are committed and match the section 5 schema.
-- [ ] **T2.4** Complete `data/DATA_SOURCE.md`.
+- [x] **T2.4** Complete `data/DATA_SOURCE.md`.
   - Satisfies: FR-4, FR-6. Depends on: T2.3.
   - Done when: every item in SPEC section 5.3 is filled in, and the README data-source section links to it.
 
@@ -83,7 +83,7 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 
 ## Phase 4: Data loader and analytics
 
-- [ ] **T4.1** Implement `portfolio/data_loader.py`, and add `tests/test_data_loader.py`.
+- [x] **T4.1** Implement `portfolio/data_loader.py`, and add `tests/test_data_loader.py`.
   - Satisfies: FR-4, FR-6, NFR-2. Depends on: T2.3.
   - Done when: it loads the committed snapshot, and tests cover each schema problem in SPEC section 5.
 - [ ] **T4.2** Implement `portfolio/analytics.py`.
