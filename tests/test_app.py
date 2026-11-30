@@ -173,9 +173,18 @@ def test_initial_page_has_strategy_and_limitations():
     text = all_text(at)
     assert "How the strategy works" in text
     assert "Limitations" in text
-    strategy = table(at, "Profile")
-    assert list(strategy["Lambda"]) == ["1.5", "0.5", "0.0"]
-    assert list(strategy["Profile"]) == ["Conservative", "Balanced", "Growth"]
+    bullets = [e.value for e in at.markdown if e.value.startswith("- **")]
+    profile_bullets = [b for b in bullets if "(lambda" in b]
+    assert [b.split("**")[1] for b in profile_bullets] == ["Conservative", "Balanced", "Growth"]
+    assert [re.search(r"\(lambda ([0-9.]+)\)", b).group(1) for b in profile_bullets] == [
+        "1.5",
+        "0.5",
+        "0.0",
+    ]
+    assert "Weighting: By score rank: 40% / 30% / 20% / 10% from the best-ranked stock" in (
+        profile_bullets[2]
+    )
+    assert "The 20 stocks are today's listed companies" in text
     assert "at most 2 from any one sector" in text
     assert "at least 3 different sectors" in text
 
@@ -240,11 +249,11 @@ def test_valid_submit_holdings_comparison_and_scenario(profile):
     assert list(df.columns) == [
         "Ticker",
         "Company",
+        "Allocation (%)",
+        "Allocation ($)",
         "Sector",
         "Historical return",
         "Annualized volatility",
-        "Allocation (%)",
-        "Allocation ($)",
     ]
     assert len(df) == 5  # four holdings plus the total row
     body, total = df.iloc[:4], df.iloc[4]
@@ -275,6 +284,7 @@ def test_valid_submit_holdings_comparison_and_scenario(profile):
     # AC-8: 10% scenario.
     scenario = table(at, "Initial investment")
     assert list(scenario.iloc[0]) == ["$1,000.00", "$100.00", "$900.00"]
+    assert "(past results, not a forecast)" in text
     assert "hypothetical" in text
     assert "loses exactly 10%" in text
 

@@ -48,17 +48,19 @@ PROFILE_WEIGHTING = {
     + " from the best-ranked stock to the fourth.",
 }
 
-LIMITATIONS = (
-    "Educational only. This is not financial advice, no trades are made, and no return is guaranteed.",
-    "One year of history is a weak predictor of future returns. The \"estimated final value\" "
-    "only shows what the past year would have done, not what will happen.",
-    "Volatility is not the whole of risk. It misses, for example, large drops from peak to "
-    "trough, how easily a stock can be sold, and events that hit a single company.",
-    "The 10% scenario is uniform, so it is simple: every portfolio loses exactly 10%, "
-    "whatever its weights.",
-    "The 20 stocks are today's listed companies, picked by the project group, so the data has "
-    "survivorship and selection bias.",
-    "No personal data is collected, and there is no login.",
+def limitations(n_stocks: int) -> tuple[str, ...]:
+    """Limitations shown to the user (SPEC section 14)."""
+    return (
+        "Educational only. This is not financial advice, no trades are made, and no return is guaranteed.",
+        "One year of history is a weak predictor of future returns. The \"estimated final value\" "
+        "only shows what the past year would have done, not what will happen.",
+        "Volatility is not the whole of risk. It misses, for example, large drops from peak to "
+        "trough, how easily a stock can be sold, and events that hit a single company.",
+        "The 10% scenario is uniform, so it is simple: every portfolio loses exactly 10%, "
+        "whatever its weights.",
+        f"The {n_stocks} stocks are today's listed companies, picked by the project group, so the data has "
+        "survivorship and selection bias.",
+        "No personal data is collected, and there is no login.",
 )
 
 _PERCENT_STEP = Decimal("0.01")
@@ -144,22 +146,22 @@ def holdings_table(suggestion: PortfolioSuggestion, universe: list[StockStats]) 
             [
                 s.ticker,
                 s.company_name,
+                format_basis_points(h.percent_bp),
+                format_cents(h.amount_cents),
                 s.sector,
                 format_fraction(s.historical_return),
                 format_fraction(s.annualized_volatility),
-                format_basis_points(h.percent_bp),
-                format_cents(h.amount_cents),
             ]
         )
     rows.append(
         [
             "Total",
             "",
-            "",
-            "",
-            "",
             format_basis_points(sum(h.percent_bp for h in suggestion.holdings)),
             format_cents(sum(h.amount_cents for h in suggestion.holdings)),
+            "",
+            "",
+            "",
         ]
     )
     return pd.DataFrame(
@@ -167,11 +169,11 @@ def holdings_table(suggestion: PortfolioSuggestion, universe: list[StockStats]) 
         columns=[
             "Ticker",
             "Company",
+            "Allocation (%)",
+            "Allocation ($)",
             "Sector",
             "Historical return",
             "Annualized volatility",
-            "Allocation (%)",
-            "Allocation ($)",
         ],
     )
 
@@ -232,9 +234,10 @@ def show_suggestion(
     st.markdown(f"The {len(suggestion.holdings)} stocks cover {len(sectors)} sectors.")
     st.markdown(
         escape_dollars(
-            f"Historical return of this portfolio: {format_fraction(suggestion.portfolio_return)}. "
-            f"If the past year repeated, {format_cents(investment_cents)} would become about "
-            f"{format_cents(suggestion.est_final_value_cents)}."
+            f"Historical return of this portfolio over the period: "
+            f"{format_fraction(suggestion.portfolio_return)}. "
+            f"Estimated final value of {format_cents(investment_cents)} over the same period: "
+            f"{format_cents(suggestion.est_final_value_cents)} (past results, not a forecast)."
         )
     )
 
@@ -293,7 +296,7 @@ def show_suggestion(
     )
 
 
-def show_strategy_help() -> None:
+def show_strategy_help(n_stocks: int) -> None:
     """How the strategy works and its limitations (FR-15)."""
     st.subheader("How the strategy works")
     st.markdown(
@@ -301,18 +304,12 @@ def show_strategy_help() -> None:
         "Lambda says how strongly risk is penalized. Stocks are ranked from the highest "
         "score to the lowest."
     )
-    rows = []
     for profile in RiskProfile:
         strategy = get_strategy(profile)
-        rows.append(
-            [
-                profile.value,
-                f"{strategy.risk_aversion:.1f}",
-                PROFILE_MEANING[profile],
-                PROFILE_WEIGHTING[profile],
-            ]
+        st.markdown(
+            f"- **{profile.value}** (lambda {strategy.risk_aversion:.1f}): "
+            f"{PROFILE_MEANING[profile]} Weighting: {PROFILE_WEIGHTING[profile]}"
         )
-    show_table(pd.DataFrame(rows, columns=["Profile", "Lambda", "Meaning", "Weighting rule"]))
     st.markdown(
         f"Sector rules: the portfolio has exactly {PORTFOLIO_SIZE} stocks, at most "
         f"{MAX_PER_SECTOR} from any one sector, and at least {MIN_SECTORS} different sectors. "
@@ -324,12 +321,13 @@ def show_strategy_help() -> None:
         "over several sectors (diversification) means one company's bad year hurts less."
     )
     st.subheader("Limitations")
-    for item in LIMITATIONS:
+    for item in limitations(n_stocks):
         st.markdown(f"- {escape_dollars(item)}")
 
 
 def main() -> None:
     """Render the page: disclaimer, data, inputs, results, analysis, strategy, limitations."""
+    st.set_page_config(page_title=TITLE, layout="wide")
     try:
         universe, first, last, n_sectors = load_data()
     except ValueError as error:
@@ -361,7 +359,7 @@ def main() -> None:
         "volatility."
     )
     show_table(analysis_table(universe))
-    show_strategy_help()
+    show_strategy_help(len(universe))
 
 
 # Streamlit runs this file as __main__; importing it (for example in tests) renders nothing.
