@@ -2,7 +2,7 @@
 
 > **Educational only.** This app does not give financial advice, execute trades, or guarantee returns.
 
-CMPE 165 final project. **Status: the app, tests and verification are done. The report is a draft, and the slides, screenshots and Loom video are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
+CMPE 165 final project. **Status: the app, tests and verification are done. The report (written by the team), the slides, the screenshots and the Loom video are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
 
 ## Project description
 
@@ -97,7 +97,7 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Report
 
-[Final report (draft)](docs/report/report.md). It was drafted by an AI agent and is to be reviewed by the team and exported to PDF (O2). The deadline is still open (O1). See [docs/report/](docs/report/).
+`TODO (team): write the report, add it to docs/report/ as a PDF, and link it here.` The team (humans) writes it. AI agents do not draft or write it (O2). The deadline is still open (O1).
 
 ## Presentation
 
@@ -123,7 +123,7 @@ See [docs/AI_USE.md](docs/AI_USE.md). The app itself never calls an AI service.
 |---|---|
 | Source code | [app.py](app.py), [portfolio/](portfolio/), [scripts/](scripts/) |
 | Dataset and data-source instructions | [data/](data/), [data/DATA_SOURCE.md](data/DATA_SOURCE.md) |
-| Final report | [docs/report/](docs/report/) (draft in `report.md`; PDF to be added) |
+| Final report | [docs/report/](docs/report/) (written by the team; to be added) |
 | Presentation slides | [docs/slides/](docs/slides/) (to be added) |
 | Test cases and results | [tests/](tests/), [docs/test-results.md](docs/test-results.md) |
 | Calculation verification | [docs/calc-verification.md](docs/calc-verification.md), [scripts/verify_calculations.py](scripts/verify_calculations.py) |
