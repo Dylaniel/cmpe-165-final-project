@@ -100,12 +100,12 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 
 - [ ] **T6.1** Implement `app.py`.
   - Satisfies: FR-1 to FR-16 (display), AC-6 (no crash), AC-7, AC-8 (display), NFR-2. Depends on: T3.1, T4.2, T5.1, T1.4.
-  - Done when: every screen element in SPEC sections 4 to 9 works, the page shows the data period and source, and `docs/test-results.md` has the manual checklist (M-1 to M-7) ready. A human completes the checklist (T7.1).
+  - Done when: every screen element in SPEC sections 4 to 9 works, the page shows the data period and source, and the headless UI tests in `tests/test_app.py` pass. T7.1 adds the manual checklist (M-1 to M-7), and a human completes it.
   - Note: Streamlit collects usage statistics by default. Turn this off in `.streamlit/config.toml` (`[browser]` `gatherUsageStats = false`) so the running app makes no outside calls (NFR-2).
 
 ## Phase 7: Verification artifacts
 
-- [ ] **T7.1** Complete `docs/test-results.md`: full `python -m pytest` results and the manual checklist.
+- [ ] **T7.1** Complete `docs/test-results.md`: full `python -m pytest` results, the AC-to-test mapping, and the manual checklist for a human to complete.
   - Satisfies: AC-1 to AC-8 (evidence). Depends on: T6.1.
   - Done when: every AC has a recorded result.
 - [ ] **T7.2** Complete `docs/calc-verification.md`: independent recomputation from the snapshot, written by `scripts/verify_calculations.py` (which recomputes without importing `portfolio`, then compares with the app's functions).

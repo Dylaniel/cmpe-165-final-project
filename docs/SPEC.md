@@ -367,7 +367,8 @@ One request, step by step:
 | Category | What | Where |
 |---|---|---|
 | Smoke | Every module imports; `RiskProfile` has exactly three members. | `tests/test_smoke.py` |
-| Unit | Each module on its own. `tests/test_data_loader.py` is added in task T4.1. | `tests/test_<module>.py` |
+| Unit | Each module on its own, and the pure functions of `scripts/fetch_data.py` (no network). | `tests/test_<module>.py`, `tests/test_fetch_data.py` |
+| Headless UI | The page renders without an exception; every invalid row of section 9.2 shows its message and no suggestion; each profile shows its holdings, comparison and scenario. Uses Streamlit's `AppTest`. | `tests/test_app.py` |
 | Calculation verification | Tests compare results to values worked out by hand from a small fixture CSV. The verifier also recomputes at least 3 values from the real snapshot with throwaway code that does not import `portfolio`. | `tests/test_analytics.py`, `tests/test_scenarios.py`, `docs/calc-verification.md` |
 | Input validation | Every row of the section 9.2 table. | `tests/test_validation.py` |
 | Property-style | Allocation sums hold for many seeded random amounts and weights. Uses `random.Random` with a fixed seed so runs repeat; no extra libraries. | `tests/test_allocation.py` |
