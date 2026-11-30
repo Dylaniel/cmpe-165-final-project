@@ -74,10 +74,10 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 
 ## Phase 3: Validation and allocation (can start before Phase 2)
 
-- [ ] **T3.1** Implement `portfolio/validation.py`.
+- [x] **T3.1** Implement `portfolio/validation.py`.
   - Satisfies: FR-1, FR-2, FR-3, AC-6. Depends on: nothing. Bounds: O7 (decided).
   - Done when: every row of SPEC section 9.2, and both risk-profile cases, have a passing test in `tests/test_validation.py`.
-- [ ] **T3.2** Implement `portfolio/allocation.py`.
+- [x] **T3.2** Implement `portfolio/allocation.py`.
   - Satisfies: FR-10, NFR-3, AC-3 (allocation part). Depends on: nothing.
   - Done when: the SPEC section 7 worked example, the tie-break rule and the random-amount sum checks pass in `tests/test_allocation.py`.
 

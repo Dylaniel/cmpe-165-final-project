@@ -8,3 +8,21 @@ Placeholder. This file will record:
 - the verifier's summaries (`docs/agents/verifier.md`).
 
 Filled in during Phases 3 to 6, and completed in Phase 7 (task T7.1 in `docs/TASKS.md`).
+
+## Verifier results
+
+One entry per task, recorded by the orchestrator from the verifier's report (`docs/agents/verifier.md`).
+
+### T3.1, T3.2 Validation and allocation: PASS
+
+- Date 2026-11-29, branch `task/T3.1-validation-allocation`, commit `b4d92a0`, PR #2. Verifier: Sonnet, medium effort.
+- `python -m pytest`: exit 0, 66 passed, 0 failed, 20 skipped (placeholders of later tasks only).
+
+| ID | Result | Evidence |
+|---|---|---|
+| FR-1, FR-3, AC-6 | PASS | All 21 rows of the SPEC 9.2 table match in result and exact message. Step order and both O7 bounds match. 59 adversarial inputs, 0 mismatches. |
+| FR-2 | PASS | The three profiles, ignoring case and outer whitespace. Invalid values give the SPEC 9.3 message. |
+| FR-10, NFR-3, AC-3 (allocation part) | PASS | An independent largest-remainder implementation matched on 11,916 seeded cases plus a grid with the minimum and maximum, for cents and basis points. All sums exact, `0 <= L < n` held. |
+
+- Recomputed: $1,000.00 at 1/3, 1/3, 1/6, 1/6 gives 33333, 33333, 16667, 16667 cents and 3333, 3333, 1667, 1667 bp. The app's values are the same.
+- Not checked here: manual check M-3 (UI), and AC-3 for every profile (T5.1).
