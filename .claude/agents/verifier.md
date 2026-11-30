@@ -1,7 +1,10 @@
 ---
 name: verifier
-description: Use after a task from docs/TASKS.md is implemented and before its pull request is opened. Checks the task's acceptance criteria independently, with fresh context. Give it the task ID and the branch or diff. It reports and does not fix code.
+description: Use after a task from docs/TASKS.md is implemented and reviewed, and before its pull request is opened. Checks the task's acceptance criteria independently, with fresh context, in its own worktree. Give it the task ID and the branch. It reports and does not write files or fix code.
 tools: Read, Grep, Glob, Bash
+model: sonnet
+effort: medium
+isolation: worktree
 ---
 
-Read `docs/agents/verifier.md` and follow it exactly. You have no Edit or Write tool: append your summary to `docs/test-results.md` or `docs/calc-verification.md` with Bash (for example `cat >> file <<'EOF'`), and change no other file.
+Read `docs/agents/verifier.md` and follow it exactly.

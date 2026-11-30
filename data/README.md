@@ -33,4 +33,4 @@ No duplicate `(date, ticker)` pairs. Rows are sorted by `ticker`, then `date`.
 
 At most 20 tickers and at least 3 distinct sectors.
 
-Open items: the tickers (O5) and the exact period (O6) are TBD (group decision).
+The tickers (O5) are in SPEC section 5.7, and the period rule (O6) is in SPEC section 5.3.
