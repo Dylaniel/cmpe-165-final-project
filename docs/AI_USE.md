@@ -20,3 +20,66 @@ Every working session that used AI adds an entry to the log below (AGENTS.md sec
 - Tool and model: Claude Code (desktop app), Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh.
 - What was done: created the repository skeleton from a setup prompt written by the project owner. That covers the docs (SPEC, TASKS, AGENTS, README, this file, placeholders), the agent configuration (`docs/agents/`, `.claude/`), the module and test stubs, and the pinned `requirements.txt`. No market data was fetched, no stocks were chosen, and nothing was implemented.
 - What a human reviewed: the project owner wrote the setup prompt, including decisions D1 to D13 and open items O1 to O10. Review of the generated files: pending.
+
+### 2026-11-29: T0.5 Implementation setup (PR #1)
+
+- Tool and model: Claude Code (desktop app), Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh (orchestrator only).
+- What was done: recorded the group's decisions and set up the implementation workflow (SPEC, TASKS, AGENTS and agent configuration), and opened and merged PR #1 into `integration`. No application code. A follow-up commit on `integration` (`32ce8b0`) replaced the 50-digit `Decimal` allocation rule in SPEC section 7 with exact fractions, before any code was written.
+- Verifier: none for this task.
+- What a human reviewed: the project owner wrote the implementation prompt with the group's decisions and answered the orchestrator's questions. Review of the files and the PR: pending.
+
+### 2026-11-29: T3.1, T3.2 Validation and allocation (PR #2)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- What was done: the implementer wrote `portfolio/validation.py`, `portfolio/allocation.py` and their tests. The orchestrator wrote the brief, reviewed the diff, and opened and merged PR #2. A fresh verifier checked the work.
+- Verifier: PASS. All 21 SPEC 9.2 input rows matched, and an independent allocation matched on 11,916 seeded cases.
+- What a human reviewed: pending.
+
+### 2026-11-29: T2.2 to T2.4, T4.1 Data snapshot and loader (PR #3)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- What was done: the implementer wrote `scripts/fetch_data.py`, ran the one-time fetch (the only network use by the application scripts, T2.3), committed the snapshot in `data/`, and wrote `data/DATA_SOURCE.md`, `portfolio/data_loader.py` and tests. The orchestrator reviewed the diff and opened and merged PR #3. The fresh verifier had no network access, so it checked the committed files only.
+- Verifier: PASS after one fix round. It found that a CSV whose first data row had extra fields crashed the loader with a `TypeError`. The fix took one attempt.
+- What a human reviewed: pending.
+
+### 2026-11-29: T4.2 Analytics (PR #4)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- What was done: the implementer wrote `portfolio/analytics.py` and tests. The orchestrator reviewed the diff and opened and merged PR #4.
+- Verifier: PASS. All 20 returns and volatilities agreed with an independent recomputation, and 15,012 scenario amounts matched integer arithmetic.
+- What a human reviewed: pending.
+
+### 2026-11-29: T5.1 Strategies (PR #5)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- What was done: the implementer wrote `portfolio/strategies.py` and tests. The orchestrator reviewed the diff and opened and merged PR #5.
+- Verifier: PASS. 10,502 amounts per profile gave no violations, and 9,000 random universes matched an independent implementation.
+- What a human reviewed: pending.
+
+### 2026-11-29: T6.1 Streamlit UI (PR #6)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- What was done: the implementer wrote `app.py`, the headless UI tests and `.streamlit/config.toml`. The orchestrator looked at the page in a browser at one width (1200 px), reviewed the diff, and opened and merged PR #6.
+- Verifier: PASS after one fix round. Streamlit made an external IP lookup at start, which broke the no-network rule. The fix (binding the server to localhost) took one attempt.
+- What a human reviewed: pending.
+
+### 2026-11-29: T7.1, T7.2 Test results and calculation verification (PR #7)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer and verifier: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- What was done: the implementer wrote `scripts/verify_calculations.py`, its tests, the generated part of `docs/calc-verification.md`, and the test record in `docs/test-results.md`. The verifier sections of both documents are the orchestrator's. The orchestrator reviewed the diff, opened and merged PR #7, and recorded the verifier result.
+- Verifier: PASS. 213 checks with 0 mismatches. The verifier broke the code in 15 ways, and the script caught 12. The orchestrator re-ran the 15 changes because the verifier's text and its table disagreed.
+- What a human reviewed: pending.
+
+### 2026-11-29: T8.3, T8.6 README and this log (this PR)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Implementer: Claude Sonnet 5.5 (`claude-sonnet-5-5`), effort medium.
+- What was done: the implementer updated `README.md` and `docs/report/README.md`, and added these entries. Team names, the report, the slides link, the Loom link and screenshots are left as `TODO (team)` markers.
+- Misalignment, corrected on 2026-11-30: SPEC O2 and task T8.1 wrongly said that agents draft the final report. The orchestrator had recorded this from the implementation prompt and it slipped under the radar, so the implementer also wrote a report draft, outside the repo. The draft was never committed, was not used, and was discarded on the project owner's instruction. The team writes the report.
+- Verifier: none yet.
+- What a human reviewed: the project owner caught the misalignment and had it corrected. The rest is pending, and the team must fill in the markers.
+
+### 2026-11-29: Orchestrator side work and human input
+
+- Tool and model: Claude Code (desktop app), Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh.
+- What was done: the orchestrator checked two unusual data points with a web search. It also started one documentation-lookup agent and stopped it. Nothing from that agent was used. The orchestrator wrote no application code or tests in any task. It edited SPEC, TASKS, AGENTS, this log and the README, recorded results, and used throwaway scripts outside the repo for checks.
+- What a human reviewed: the project owner wrote the implementation prompt with the group's decisions and answered the orchestrator's questions. Human review of the code, the documents and the final PR: pending.

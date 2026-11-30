@@ -2,33 +2,34 @@
 
 > **Educational only.** This app does not give financial advice, execute trades, or guarantee returns.
 
-CMPE 165 final project. **Status: skeleton.** Nothing is implemented yet; see [docs/TASKS.md](docs/TASKS.md) for the plan.
+CMPE 165 final project. **Status: the app, the automated tests and the calculation verification are done. The manual UI checklist, the report (written by the team), the slides, the screenshots and the Loom video are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
 
 ## Project description
 
-A simple educational web app for first-time investors. The user enters an investment amount and picks a risk profile (Conservative, Balanced or Growth). The app analyzes about one year of historical stock prices and suggests a portfolio of four stocks from at least three sectors. It explains why each stock was picked, compares the suggestion with an equal-weight portfolio, and shows what happens if every stock falls by 10%.
+A simple educational web app for first-time investors. The user enters an investment amount and picks a risk profile (Conservative, Balanced or Growth). The app analyzes one year of historical stock prices and suggests a portfolio of four stocks from at least three sectors. It explains why each stock was picked, compares the suggestion with an equal-weight portfolio, and shows what happens if every stock falls by 10%.
 
 Requirements: [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md). Design: [docs/SPEC.md](docs/SPEC.md).
 
 ## Team members
 
-TBD (group decision): O8.
+`TODO (team): add the team member names (O8).`
 
 ## Features
 
-Planned (SPEC section 2):
+- Investment amount and risk profile input, with a clear message for every invalid input (blank, negative, non-numeric, too many decimals, out of range).
+- A stock analysis table for all 20 stocks: ticker, company name, sector, historical return and annualized volatility.
+- A four-stock suggestion for each profile, spanning at least three sectors.
+- Percentage and dollar allocations that always add up to exactly 100.00% and to the full investment, in integer cents.
+- A plain-language explanation of each pick and of how the profile changed the result, and a section on how the strategy works.
+- A comparison with an equal-weight portfolio (historical return and estimated final value).
+- A hypothetical scenario: all selected stocks fall by 10%, with the estimated loss and the remaining value.
+- A disclaimer and a list of limitations on the page.
 
-- Investment amount and risk profile input, with clear messages for invalid input.
-- Stock analysis table: ticker, company name, sector, historical return, annualized volatility.
-- Four-stock suggestion per risk profile, spanning at least three sectors.
-- Percentage and dollar allocations that always add up to exactly 100% and the full investment.
-- A plain-language explanation of the picks and of how the risk profile shaped them.
-- Comparison with an equal-weight portfolio (historical return and estimated final value).
-- A hypothetical scenario: all selected stocks decline by 10%.
+No AI service is called by the app. The explanations come from fixed templates.
 
 ## Setup instructions
 
-You need Python 3.12 or newer and Git. The repo was set up with CPython 3.14.4 on Windows 11. Run every command from the repo root, and quote paths that contain spaces.
+You need Python 3.12 or newer and Git. The recorded test run used Python 3.14.4 on Windows 11. A verifier also ran the test suite on Python 3.12.10. macOS has not been run. Run every command from the repo root, and quote paths that contain spaces.
 
 ### Windows (PowerShell)
 
@@ -56,14 +57,22 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### Run the app and the tests
+### Run the app
 
 ```bash
 streamlit run app.py
-python -m pytest
 ```
 
-Use `python -m pytest` rather than bare `pytest`, so the repo root is on the import path.
+The app opens at `http://localhost:8501`. It listens on this computer only (see [.streamlit/config.toml](.streamlit/config.toml)), so other machines cannot reach it. If Streamlit asks for an email address on its first start, press Enter to skip it.
+
+### Run the tests and the calculation check
+
+```bash
+python -m pytest
+python scripts/verify_calculations.py
+```
+
+Use `python -m pytest` rather than bare `pytest`, so the repo root is on the import path. The second command recomputes the returns, volatilities, scores, picks, allocations, final values, baseline and 10% scenario for four amounts with the standard library only, compares them with the app's functions, and rewrites the generated part of [docs/calc-verification.md](docs/calc-verification.md) (no change if everything agrees). It exits with 0 if all values agree.
 
 ## Dependencies
 
@@ -92,21 +101,35 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Presentation
 
-TBD (group decision): O2. It will be in [docs/slides/](docs/slides/).
+`TODO (team): add the slides to docs/slides/ (10 slides at most) and link them here.` Teammates make the slides (O2).
 
 ## Loom video
 
-TBD: link to be added (task T8.5; deadline O1).
+`TODO (team): add the link to the Loom video of at most 1 minute (task T8.5).`
 
 ## Testing and verification
 
-- Test results: [docs/test-results.md](docs/test-results.md)
+- Test results (391 tests, manual checklist, verifier results): [docs/test-results.md](docs/test-results.md)
 - Calculation verification: [docs/calc-verification.md](docs/calc-verification.md)
-- Screenshots: [docs/screenshots/](docs/screenshots/)
+- Screenshots: [docs/screenshots/](docs/screenshots/). `TODO (team): add screenshots after the UI is final (T8.4, O9).`
 
 ## AI-use disclosure
 
 See [docs/AI_USE.md](docs/AI_USE.md). The app itself never calls an AI service.
+
+## Repository contents
+
+| Assignment item | Location |
+|---|---|
+| Source code | [app.py](app.py), [portfolio/](portfolio/), [scripts/](scripts/) |
+| Dataset and data-source instructions | [data/](data/), [data/DATA_SOURCE.md](data/DATA_SOURCE.md) |
+| Final report | [docs/report/](docs/report/) (written by the team; to be added) |
+| Presentation slides | [docs/slides/](docs/slides/) (to be added) |
+| Test cases and results | [tests/](tests/), [docs/test-results.md](docs/test-results.md) |
+| Calculation verification | [docs/calc-verification.md](docs/calc-verification.md), [scripts/verify_calculations.py](scripts/verify_calculations.py) |
+| Screenshots | [docs/screenshots/](docs/screenshots/) (to be added) |
+| AI-use disclosure | [docs/AI_USE.md](docs/AI_USE.md) |
+| README | this file |
 
 ## Contributing
 
