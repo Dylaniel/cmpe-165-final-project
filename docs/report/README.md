@@ -1,9 +1,9 @@
 # Report
 
-Placeholder. The final report (about 1,500 to 2,000 words, assignment section 6) goes in this folder.
+This folder holds the final report (assignment section 6, about 1,500 to 2,000 words).
 
-- Who produces it and in what format (O2): agents draft it in Markdown at `docs/report/report.md`, and a human exports it to PDF.
-- Deadline: TBD (group decision), O1.
-- Task: T8.1 in `docs/TASKS.md` (Phase 8).
+- [report.md](report.md): the draft in Markdown. An AI agent wrote it from the repository records (T8.1). The team must review it, fill in each `TODO (team)` marker, and check it against [docs/SPEC.md](../SPEC.md) and the records it cites.
+- A human exports the reviewed report to PDF and adds the PDF to this folder (O2). The Markdown stays as the source.
+- Deadline: still open (O1, `TBD (group decision)`).
 
-`docs/SPEC.md` already holds much of the required content: requirements, architecture, strategy, acceptance criteria, risks, and ethics.
+The numbered sections of the report follow the list in assignment section 6, in the same order.
