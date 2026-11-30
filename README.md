@@ -88,7 +88,7 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Report
 
-TBD (group decision): O2. It will be in [docs/report/](docs/report/).
+`TODO (team): write the report, add it to docs/report/ as a PDF, and link it here.` The team (humans) writes it. AI agents do not draft or write it (O2). The deadline is still open (O1).
 
 ## Presentation
 
