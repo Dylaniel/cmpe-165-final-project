@@ -415,7 +415,7 @@ Only O1 and O8 are still open. The group decided the rest; the decisions are rec
 | ID | Item | Status |
 |---|---|---|
 | O1 | Deadlines (repo, presentation, Loom video). | `TBD (group decision)` |
-| O2 | Report and slides: who produces them and in what format. | Decided: agents draft the report in Markdown at `docs/report/report.md`, and a human exports it to PDF. Teammates own the slides, the presentation and the Loom video. Agents do not make slides. |
+| O2 | Report and slides: who produces them and in what format. | Decided: the team (humans) writes the report and adds it to `docs/report/` as a PDF. AI agents do not draft or write it, and no AI-drafted report text goes in this repo. Teammates own the slides, the presentation and the Loom video. Agents do not make slides. (Corrected on 2026-11-30: this item wrongly said that agents draft the report.) |
 | O3 | Portfolio strategy final approval. | Decided: section 6 approved as written. |
 | O4 | Default N for the equal-weight baseline shown in the app. | Decided: the same 4 suggested stocks at 25% each (N = 4). The function still accepts any list of tickers (section 8). |
 | O5 | Stock universe: the specific tickers (up to 20, at least 3 sectors). | Decided: AAPL, MSFT, NVDA, AMD, AMZN, TSLA, HD, MCD, JNJ, LLY, UNH, MRK, PG, KO, WMT, COST, NEE, DUK, SO, AEP (section 5.7). |

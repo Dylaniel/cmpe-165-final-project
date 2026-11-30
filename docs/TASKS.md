@@ -22,7 +22,7 @@ Related tasks are implemented together, on one branch with one PR:
 | Strategies | T5.1 | `task/T5.1-strategies` | Validation and allocation; the T4.2 interfaces |
 | UI | T6.1 | `task/T6.1-ui` | All of the above |
 | Verification artifacts | T7.1, T7.2 | `task/T7.1-verification` | UI |
-| Docs | T8.1 (draft), T8.3 (except human items), T8.6 | `task/T8.1-docs` | Verification artifacts |
+| Docs | T8.3 (except human items), T8.6 | `task/T8.3-docs` | Verification artifacts |
 
 ## Phase 0: Skeleton (done)
 
@@ -114,7 +114,7 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 
 ## Phase 8: Deliverables
 
-- [ ] **T8.1** Final report in `docs/report/`. Agents draft it in Markdown at `docs/report/report.md`; a human exports it to PDF (O2). Deadline: O1.
+- [ ] **T8.1** Final report in `docs/report/`. Human task: the team writes it. AI agents do not draft or write it (O2). Deadline: O1.
   - Satisfies: A§6, A§7. Depends on: T7.1, T7.2.
   - Done when: the report covers every A§6 item, is in `docs/report/`, and is linked from `README.md`.
 - [ ] **T8.2** Presentation slides in `docs/slides/`. Teammates own the slides and the presentation; agents do not make slides (O2). Deadline: O1.
