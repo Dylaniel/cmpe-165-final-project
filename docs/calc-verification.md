@@ -97,3 +97,16 @@ Recomputed from the two CSVs with the standard library only, for $1,000.00. Ever
 | Conservative | 0.3513560823649263 | 135136 |
 | Balanced | 0.5166057781393935 | 151661 |
 | Growth | 0.6064153069179359 | 160642 |
+
+### T6.1 UI (2026-11-29, commit `e6cb01a`)
+
+Values shown on the page, compared with an independent recomputation (difference 0):
+
+| Profile | Investment | Return | Final value | Baseline return | Baseline final value |
+|---|---|---|---|---|---|
+| Conservative | $1,000.00 | 35.14% | $1,351.36 | 35.13% | $1,351.26 |
+| Conservative | $12,345.67 | 35.14% | $16,683.40 | 35.13% | $16,682.22 |
+| Balanced | $1,000.00 | 51.66% | $1,516.61 | 51.66% | $1,516.61 |
+| Balanced | $12,345.67 | 51.66% | $18,723.51 | 51.66% | $18,723.51 |
+| Growth | $1,000.00 | 60.64% | $1,606.42 | 51.66% | $1,516.61 |
+| Growth | $12,345.67 | 60.64% | $19,832.27 | 51.66% | $18,723.51 |

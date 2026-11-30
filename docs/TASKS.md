@@ -98,7 +98,7 @@ A human records each decision in SPEC (section 15 and the affected section) and 
 
 ## Phase 6: UI
 
-- [ ] **T6.1** Implement `app.py`.
+- [x] **T6.1** Implement `app.py`.
   - Satisfies: FR-1 to FR-16 (display), AC-6 (no crash), AC-7, AC-8 (display), NFR-2. Depends on: T3.1, T4.2, T5.1, T1.4.
   - Done when: every screen element in SPEC sections 4 to 9 works, the page shows the data period and source, and the headless UI tests in `tests/test_app.py` pass. T7.1 adds the manual checklist (M-1 to M-7), and a human completes it.
   - Note: Streamlit collects usage statistics by default. Turn this off in `.streamlit/config.toml` (`[browser]` `gatherUsageStats = false`) so the running app makes no outside calls (NFR-2).

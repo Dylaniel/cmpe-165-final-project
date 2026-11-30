@@ -72,3 +72,22 @@ One entry per task, recorded by the orchestrator from the verifier's report (`do
 | FR-10, FR-11 | PASS | 12 profile and amount combinations identical to an independent recomputation. |
 | FR-12, SPEC 6.4 | PASS | All 12 pick lines equal independently built strings. Weights shown sum to 100.00%. |
 | NFR-1, NFR-3, NFR-5, O3, SPEC 10.3 | PASS | Identical over shuffled input, no float money, no network or AI, parameters as in SPEC 6.2. |
+
+### T6.1 Streamlit UI: PASS (after one fix round)
+
+- Date 2026-11-29, branch `task/T6.1-ui`, full check at commit `e6cb01a`, re-check at `72efb9e`, PR #6. Verifier: Sonnet, medium effort.
+- `python -m pytest`: exit 0, 361 passed, 0 failed, 0 skipped.
+
+| ID | Result | Evidence |
+|---|---|---|
+| AC-6, FR-3 | PASS | Every invalid SPEC 9.2 row plus hostile inputs: exact message, no crash, no stale results. |
+| AC-1 to AC-3, FR-8 to FR-11 (display) | PASS | 3 profiles x 4 amounts ($1.00, $1,000.00, $12,345.67, $1,000,000,000.00) identical to an independent recomputation. |
+| AC-7, AC-8 (display) | PASS | Baseline and scenario identical to an independent calculation. |
+| FR-4, FR-5, FR-6, FR-7, FR-16 | PASS | All 20 rows of the analysis table recomputed. |
+| FR-12, FR-15 | PASS | Explanation, strategy, limitations and disclaimer shown before and after a submit. |
+| NFR-2 | PASS | First check: Streamlit looks up its external IP at a headless start. Fixed in `72efb9e` (attempt 1, server bound to localhost) and re-checked. |
+| NFR-3, NFR-5, SPEC 10.3 | PASS | Integer-cent formatting, no AI, only `app.py` imports Streamlit. |
+
+Assignment section 9, minimum acceptance criteria: all 12 met.
+
+- Not checked here: a start with the network physically off (M-1), and the rest of the manual checklist (a human completes it). The orchestrator looked at the layout in a browser at 1200 px wide.
