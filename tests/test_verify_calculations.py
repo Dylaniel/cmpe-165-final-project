@@ -288,3 +288,22 @@ def test_different_app_picks_give_exit_code_1_without_traceback(monkeypatch, tmp
     code, text = _run_with_app_values(monkeypatch, tmp_path, change)
     assert code == 1
     assert "equal: NO" in text
+
+
+def test_up_to_date_document_with_crlf_is_left_untouched(tmp_path):
+    block, _ = vc.build_report()
+    lf_text = "intro" + chr(10) + block + "outro" + chr(10)
+    crlf_bytes = lf_text.replace(chr(10), chr(13) + chr(10)).encode("utf-8")
+    doc = tmp_path / "doc.md"
+    doc.write_bytes(crlf_bytes)
+    assert vc.run(doc) == 0
+    assert doc.read_bytes() == crlf_bytes
+
+
+def test_stale_document_is_rewritten_with_lf_only(tmp_path):
+    cr, lf = chr(13), chr(10)
+    doc = tmp_path / "doc.md"
+    text = "intro" + cr + lf + vc.BEGIN_MARKER + cr + lf + "old" + cr + lf + vc.END_MARKER + cr + lf
+    doc.write_bytes(text.encode("utf-8"))
+    assert vc.run(doc) == 0
+    assert cr.encode() not in doc.read_bytes()

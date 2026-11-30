@@ -622,10 +622,12 @@ def run(doc_path: Path = DOC_PATH) -> int:
     try:
         text = Path(doc_path).read_bytes().decode("utf-8").replace("\r\n", "\n")
         new_text = splice(text, block)
+        up_to_date = new_text == text
     except MarkerError as exc:
         print(f"ERROR: {doc_path}: {exc}", file=sys.stderr)
         return 2
-    Path(doc_path).write_bytes(new_text.encode("utf-8"))
+    if not up_to_date:  # leave an up-to-date file alone, whatever its line ends
+        Path(doc_path).write_bytes(new_text.encode("utf-8"))
     print(f"verify_calculations: {len(checks)} checks, {len(bad)} mismatches.")
     for c in bad:
         print(f"MISMATCH {c.key}: recomputed={c.recomputed!r} app={c.app!r} diff={c.diff!r}")
