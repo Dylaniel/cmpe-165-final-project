@@ -63,7 +63,7 @@ Source of the sector labels (FR-6): the `sector` field of yfinance `Ticker.info`
 
 Check that the series is really adjusted (computed by the script at fetch time):
 
-- `Adj Close / Close` on the last date was 1 for every ticker at fetch time (nothing is adjusted after the last ex-dividend date). Maximum deviation from 1: 0.00e+00. A later re-run of the same period may return each ticker's adjusted prices scaled by a constant factor because of later dividends or splits; this leaves historical returns unchanged apart from rounding.
+- `Adj Close / Close` on the last date, maximum deviation from 1 over all tickers: 0.00e+00 (0 means no later dividend or split has rescaled the series). A later re-run of the same period may return each ticker's adjusted prices scaled by a constant factor because of later dividends or splits; this leaves historical returns unchanged apart from rounding.
 - `Adj Close` agrees with the `Close` of a second download with `auto_adjust=True` (tolerance 1e-4 relative). Maximum relative difference over all tickers and dates: 0.00e+00.
 - `Adj Close / Close` on the first date (below 1 means a dividend was paid in the period and earlier prices were adjusted down):
 

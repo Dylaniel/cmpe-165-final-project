@@ -417,9 +417,9 @@ def build_data_source_md(
     w("")
     w("Check that the series is really adjusted (computed by the script at fetch time):")
     w("")
-    w("- `Adj Close / Close` on the last date was 1 for every ticker at fetch time (nothing is "
-      "adjusted after the last ex-dividend date). Maximum deviation from 1: "
-      f"{max(abs(v - 1) for v in evidence['last'].values()):.2e}. A later re-run of the same "
+    w("- `Adj Close / Close` on the last date, maximum deviation from 1 over all tickers: "
+      f"{max(abs(v - 1) for v in evidence['last'].values()):.2e} (0 means no later dividend "
+      "or split has rescaled the series). A later re-run of the same "
       "period may return each ticker's adjusted prices scaled by a constant factor because of "
       "later dividends or splits; this leaves historical returns unchanged apart from rounding.")
     w("- `Adj Close` agrees with the `Close` of a second download with `auto_adjust=True` "
