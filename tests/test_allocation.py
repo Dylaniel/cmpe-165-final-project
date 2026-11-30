@@ -221,6 +221,23 @@ def test_equal_weights_rejects_empty_and_duplicates():
         equal_weights(["A", "B", "A"])
 
 
+def test_ac3_every_profile_random_amounts_on_snapshot():
+    from portfolio.analytics import analyze_universe
+    from portfolio.data_loader import load_metadata, load_prices
+    from portfolio.models import RiskProfile
+    from portfolio.strategies import get_strategy
+
+    universe = analyze_universe(load_prices(), load_metadata())
+    amounts = random_amounts(random.Random(SEED))
+    assert len(amounts) >= 10_000 + 2
+    for profile in RiskProfile:
+        strategy = get_strategy(profile)
+        weights = strategy.weights(strategy.select(universe))
+        assert sum(weights_to_basis_points(weights).values()) == 10_000
+        for amount in amounts:
+            assert sum(allocate_cents(amount, weights).values()) == amount
+
+
 def test_ac3_every_profile_random_amounts():
     # Real weights from every profile's strategy on a synthetic universe.
     from portfolio.models import RiskProfile, StockStats

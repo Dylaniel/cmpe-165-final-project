@@ -1,17 +1,17 @@
 """Strategy tests (docs/SPEC.md section 6, AC-1, AC-2, FR-8 to FR-12, NFR-1).
 
 Implemented in task T5.1. The lambda values and weighting rules are final (O3).
-
-analytics.portfolio_return and analytics.estimated_final_value_cents are still
-stubs when this file is written, so the suggest_portfolio tests use the
-`reference_analytics` fixture below. Drop the fixture once those functions
-exist and test against the real snapshot instead.
 """
 
+import csv
 import itertools
+import math
 import random
 import re
-from decimal import ROUND_HALF_UP, Decimal
+import statistics
+from decimal import Decimal
+from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
@@ -85,29 +85,11 @@ def shuffled(universe, seed):
     return copy
 
 
-@pytest.fixture
-def reference_analytics(monkeypatch):
-    """Stand-in for the unimplemented analytics functions (small, correct references).
-
-    Remove once analytics.portfolio_return and estimated_final_value_cents exist.
-    """
-
-    def portfolio_return(weights, returns):
-        return sum(w * returns[t] for t, w in weights.items())
-
-    def estimated_final_value_cents(investment_cents, r):
-        value = Decimal(investment_cents) * (1 + Decimal(str(r)))
-        return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))
-
-    monkeypatch.setattr(analytics, "portfolio_return", portfolio_return)
-    monkeypatch.setattr(analytics, "estimated_final_value_cents", estimated_final_value_cents)
-
-
 # ---------------------------------------------------------------- AC-1, AC-2
 
 
 @pytest.mark.parametrize("profile", ALL_PROFILES)
-def test_ac1_exactly_four_stocks_for_every_profile(profile, reference_analytics):
+def test_ac1_exactly_four_stocks_for_every_profile(profile):
     suggestion = suggest_portfolio(UNIVERSE, profile, 100_000)
     picked = [h.ticker for h in suggestion.holdings]
     assert len(picked) == 4
@@ -117,7 +99,7 @@ def test_ac1_exactly_four_stocks_for_every_profile(profile, reference_analytics)
 
 
 @pytest.mark.parametrize("profile", ALL_PROFILES)
-def test_ac2_at_least_three_sectors_for_every_profile(profile, reference_analytics):
+def test_ac2_at_least_three_sectors_for_every_profile(profile):
     sector_of = {s.ticker: s.sector for s in UNIVERSE}
     suggestion = suggest_portfolio(UNIVERSE, profile, 100_000)
     assert len({sector_of[h.ticker] for h in suggestion.holdings}) >= 3
@@ -347,7 +329,7 @@ def test_conservative_rejects_zero_or_invalid_volatility(bad_sigma):
         ConservativeStrategy().weights(selected)
 
 
-def test_conservative_zero_volatility_stock_reaches_error_through_suggest(reference_analytics):
+def test_conservative_zero_volatility_stock_reaches_error_through_suggest():
     # A zero-sigma stock with a high enough score gets picked, then weights raise.
     universe = [stock("Z", "S1", 0.5, 0.0)] + [stock(f"T{i}", f"S{i % 3 + 1}", 0.1, 0.2) for i in range(5)]
     with pytest.raises(ValueError, match="Z"):
@@ -516,7 +498,7 @@ def test_get_strategy_matches_profile():
 # ----------------------------------------------------------- suggest_portfolio
 
 
-def test_suggest_portfolio_growth_end_to_end(reference_analytics):
+def test_suggest_portfolio_growth_end_to_end():
     suggestion = suggest_portfolio(UNIVERSE, RiskProfile.GROWTH, 100_000)  # $1,000.00
     assert suggestion.profile is RiskProfile.GROWTH
     assert [h.ticker for h in suggestion.holdings] == ["A1", "A2", "H1", "U1"]
@@ -529,7 +511,7 @@ def test_suggest_portfolio_growth_end_to_end(reference_analytics):
     assert suggestion.explanation == _explain(RiskProfile.GROWTH)
 
 
-def test_suggest_portfolio_conservative_end_to_end(reference_analytics):
+def test_suggest_portfolio_conservative_end_to_end():
     suggestion = suggest_portfolio(UNIVERSE, RiskProfile.CONSERVATIVE, 100_001)
     assert [h.ticker for h in suggestion.holdings] == ["A1", "U2", "F1", "H1"]
     assert [h.percent_bp for h in suggestion.holdings] == [833, 3333, 4167, 1667]
@@ -542,7 +524,7 @@ def test_suggest_portfolio_conservative_end_to_end(reference_analytics):
     assert suggestion.portfolio_return == pytest.approx(0.30 / 12 + 0.04 / 3 + 0.02 * 5 / 12 + 0.10 / 6, abs=1e-12)
 
 
-def test_suggest_portfolio_balanced_totals(reference_analytics):
+def test_suggest_portfolio_balanced_totals():
     suggestion = suggest_portfolio(UNIVERSE, RiskProfile.BALANCED, 100_003)
     assert [h.ticker for h in suggestion.holdings] == ["A1", "A2", "H1", "U1"]
     assert sum(h.percent_bp for h in suggestion.holdings) == 10_000
@@ -574,13 +556,150 @@ def test_suggest_portfolio_uses_the_analytics_module_functions(monkeypatch):
     assert calls["final"] == (50_000, 0.5)
 
 
-def test_suggest_portfolio_is_independent_of_input_order(reference_analytics):
+def test_suggest_portfolio_is_independent_of_input_order():
     for profile in ALL_PROFILES:
         expected = suggest_portfolio(UNIVERSE, profile, 123_457)
         for seed in range(5):
             assert suggest_portfolio(shuffled(UNIVERSE, seed), profile, 123_457) == expected
 
 
-def test_suggest_portfolio_raises_without_a_valid_set(reference_analytics):
+def test_suggest_portfolio_raises_without_a_valid_set():
     with pytest.raises(ValueError):
         suggest_portfolio(UNIVERSE[:3], RiskProfile.GROWTH, 100_000)
+
+
+# ------------------------------------------------- numpy floats in the text
+
+
+def test_formatting_accepts_numpy_floats():
+    import pandas as pd
+
+    series = pd.Series([0.12345, -0.00001, 0.1])
+    assert type(series.iloc[0]).__module__ == "numpy"
+    plain = [stock("A", "S1", 0.12345, 0.1), stock("B", "S2", -0.00001, 0.2),
+             stock("C", "S3", 0.1, 0.2), stock("D", "S3", 0.1, 0.2)]
+    numpy_based = [stock("A", "S1", series.iloc[0], series.iloc[2]), stock("B", "S2", series.iloc[1], 0.2),
+                   stock("C", "S3", series.iloc[2], 0.2), stock("D", "S3", 0.1, 0.2)]
+    strategy = GrowthStrategy()
+    text_plain = strategy.explain(plain, strategy.weights(plain))
+    text_numpy = strategy.explain(numpy_based, strategy.weights(numpy_based))
+    assert text_numpy == text_plain
+    assert "historical return 12.35%" in text_numpy
+
+
+def test_growth_explanation_says_volatility_does_not_affect_ranking():
+    note = "Because lambda is 0.0, volatility does not affect the ranking."
+    assert note in _explain(RiskProfile.GROWTH)
+    assert "does not affect the ranking" not in _explain(RiskProfile.CONSERVATIVE)
+    assert "does not affect the ranking" not in _explain(RiskProfile.BALANCED)
+
+
+# ------------------------------------------------------ committed snapshot
+# Expected values come from an independent reader (csv, statistics, math,
+# fractions only) plus _oracle above, not from portfolio code.
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+INVESTMENT = 100_000  # $1,000.00
+
+# Picks in rank order on the committed snapshot, written after running the
+# independent recomputation below.
+SNAPSHOT_PICKS = {
+    RiskProfile.CONSERVATIVE: ["KO", "JNJ", "MRK", "AAPL"],
+    RiskProfile.BALANCED: ["AMD", "KO", "JNJ", "MRK"],
+    RiskProfile.GROWTH: ["AMD", "MRK", "KO", "JNJ"],
+}
+
+
+def _independent_universe():
+    """csv/statistics/math recomputation of every stock's stats."""
+    prices = {}
+    with open(DATA / "prices.csv", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            prices.setdefault(row["ticker"], []).append((row["date"], float(row["adj_close"])))
+    meta = {}
+    with open(DATA / "metadata.csv", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            meta[row["ticker"]] = (row["company_name"], row["sector"])
+    out = []
+    for ticker, rows in prices.items():
+        p = [price for _, price in sorted(rows)]
+        daily = [p[i] / p[i - 1] - 1 for i in range(1, len(p))]
+        out.append(
+            StockStats(
+                ticker, meta[ticker][0], meta[ticker][1],
+                (p[-1] - p[0]) / p[0], statistics.stdev(daily) * math.sqrt(252),
+            )
+        )
+    return sorted(out, key=lambda s: s.ticker)
+
+
+def _independent_weights(profile, picks):
+    """Exact Fraction weights from the SPEC section 6.2 rules."""
+    if profile is RiskProfile.CONSERVATIVE:
+        inv = [1 / Fraction(s.annualized_volatility) for s in picks]
+        return [x / sum(inv) for x in inv]
+    if profile is RiskProfile.BALANCED:
+        return [Fraction(1, 4)] * 4
+    return [Fraction(2, 5), Fraction(3, 10), Fraction(1, 5), Fraction(1, 10)]
+
+
+@pytest.fixture(scope="module")
+def snapshot_universe():
+    from portfolio.data_loader import load_metadata, load_prices
+
+    return analytics.analyze_universe(load_prices(), load_metadata())
+
+
+def test_snapshot_independent_stats_match_universe(snapshot_universe):
+    independent = _independent_universe()
+    assert tickers(snapshot_universe) == tickers(independent)
+    for a, b in zip(snapshot_universe, independent):
+        assert (a.sector, a.company_name) == (b.sector, b.company_name)
+        assert a.historical_return == pytest.approx(b.historical_return, abs=1e-12)
+        assert a.annualized_volatility == pytest.approx(b.annualized_volatility, abs=1e-12)
+
+
+@pytest.mark.parametrize("profile", ALL_PROFILES)
+def test_snapshot_ac1_ac2_every_profile(profile, snapshot_universe):
+    with open(DATA / "metadata.csv", newline="", encoding="utf-8") as f:
+        sector_of = {row["ticker"]: row["sector"] for row in csv.DictReader(f)}
+    suggestion = suggest_portfolio(snapshot_universe, profile, INVESTMENT)
+    picked = [h.ticker for h in suggestion.holdings]
+    assert len(picked) == 4 and len(set(picked)) == 4
+    sectors = [sector_of[t] for t in picked]
+    assert len(set(sectors)) >= 3
+    assert max(sectors.count(s) for s in set(sectors)) <= 2
+
+
+@pytest.mark.parametrize("profile", ALL_PROFILES)
+def test_snapshot_picks_match_independent_recomputation_and_literals(profile, snapshot_universe):
+    expected = _oracle(_independent_universe(), LAMBDA[profile])
+    assert expected is not None
+    picks = tickers(get_strategy(profile).select(snapshot_universe))
+    assert picks == expected
+    assert picks == SNAPSHOT_PICKS[profile]
+
+
+@pytest.mark.parametrize("profile", ALL_PROFILES)
+def test_snapshot_return_and_final_value_match_fractions(profile, snapshot_universe):
+    independent = {s.ticker: s for s in _independent_universe()}
+    suggestion = suggest_portfolio(snapshot_universe, profile, INVESTMENT)
+    picks = [independent[h.ticker] for h in suggestion.holdings]
+    weights = _independent_weights(profile, picks)
+    exact_return = sum(w * Fraction(s.historical_return) for w, s in zip(weights, picks))
+    assert suggestion.portfolio_return == pytest.approx(float(exact_return), abs=1e-12)
+    expected_cents = math.floor(INVESTMENT * (1 + exact_return) + Fraction(1, 2))  # round half up
+    assert suggestion.est_final_value_cents == expected_cents
+    for h, w in zip(suggestion.holdings, weights):
+        assert h.weight == pytest.approx(float(w), abs=1e-12)
+    assert sum(h.amount_cents for h in suggestion.holdings) == INVESTMENT
+    assert sum(h.percent_bp for h in suggestion.holdings) == 10_000
+
+
+@pytest.mark.parametrize("profile", ALL_PROFILES)
+def test_snapshot_suggestion_is_deterministic(profile, snapshot_universe):
+    expected = suggest_portfolio(snapshot_universe, profile, INVESTMENT)
+    assert suggest_portfolio(snapshot_universe, profile, INVESTMENT) == expected
+    for seed in range(10):
+        assert suggest_portfolio(shuffled(snapshot_universe, seed), profile, INVESTMENT) == expected
+    assert suggest_portfolio(list(reversed(snapshot_universe)), profile, INVESTMENT) == expected

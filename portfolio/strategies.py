@@ -36,12 +36,12 @@ def _round_half_up(value: Decimal, step: Decimal) -> Decimal:
 
 def _fraction_as_percent(value: float) -> str:
     """Format a decimal fraction as a percentage: 2 decimals, half-up (SPEC section 4)."""
-    return f"{_round_half_up(Decimal(repr(value)) * 100, _PERCENT_STEP):f}%"
+    return f"{_round_half_up(Decimal(str(value)) * 100, _PERCENT_STEP):f}%"
 
 
 def _score_text(value: float) -> str:
     """Format a score with 4 decimals, half-up."""
-    return f"{_round_half_up(Decimal(repr(value)), _SCORE_STEP):f}"
+    return f"{_round_half_up(Decimal(str(value)), _SCORE_STEP):f}"
 
 
 def _basis_points_as_percent(bp: int) -> str:
@@ -67,6 +67,7 @@ class RiskStrategy(ABC):
     # Profile-specific wording for the explanation paragraph.
     _meaning: str
     _weighting_text: str
+    _lambda_note: str = ""  # optional extra clause about lambda (Growth only)
 
     def score(self, stock: StockStats) -> float:
         """Score one stock: historical_return - risk_aversion * annualized_volatility.
@@ -186,7 +187,7 @@ class RiskStrategy(ABC):
             f"{self.profile.value} profile: {self._meaning} Each stock's score is its "
             f"historical return minus {self.risk_aversion:.1f} times its annualized "
             f"volatility (lambda = {self.risk_aversion:.1f}), so the stocks are ranked "
-            f"from the highest score to the lowest. A stock is chosen because of its rank "
+            f"from the highest score to the lowest.{self._lambda_note} A stock is chosen because of its rank "
             f"and these sector rules: at most {MAX_PER_SECTOR} stocks from any one sector, "
             f"and at least {MIN_SECTORS} different sectors in the portfolio. Candidates "
             f"that would break a rule are skipped, and the next-ranked stock is considered. "
@@ -253,6 +254,7 @@ class GrowthStrategy(RiskStrategy):
     risk_aversion = 0.0  # SPEC section 6.2, final (O3)
 
     _meaning = "it ranks on return alone and accepts higher volatility."
+    _lambda_note = " Because lambda is 0.0, volatility does not affect the ranking."
     _weighting_text = (
         "Money is split by rank: the top-ranked stock gets 40%, the second 30%, "
         "the third 20% and the fourth 10%."
