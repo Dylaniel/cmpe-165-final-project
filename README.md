@@ -2,7 +2,7 @@
 
 > **Educational only.** This app does not give financial advice, execute trades, or guarantee returns.
 
-CMPE 165 final project. **Status: the app, the automated tests and the calculation verification are done. The manual UI checklist, the report (written by the team), the slides, the screenshots and the Loom video are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
+CMPE 165 final project. **Status: the app, the automated tests, the calculation verification, the manual UI checklist and the Loom video are done. The report (written by the team) and the slides are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
 
 ## Project description
 
@@ -105,13 +105,13 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Loom video
 
-`TODO (team): add the link to the Loom video of at most 1 minute (task T8.5).`
+https://www.loom.com/share/27001fba46124e00829b335740aa2ebe
 
 ## Testing and verification
 
 - Test results (391 tests, manual checklist, verifier results): [docs/test-results.md](docs/test-results.md)
 - Calculation verification: [docs/calc-verification.md](docs/calc-verification.md)
-- Screenshots: [docs/screenshots/](docs/screenshots/). `TODO (team): add screenshots after the UI is final (T8.4, O9).`
+- Screenshots: [docs/screenshots/](docs/screenshots/). None taken, UI is sufficiently shown in loom video.
 
 ## AI-use disclosure
 
@@ -127,7 +127,7 @@ See [docs/AI_USE.md](docs/AI_USE.md). The app itself never calls an AI service.
 | Presentation slides | [docs/slides/](docs/slides/) (to be added) |
 | Test cases and results | [tests/](tests/), [docs/test-results.md](docs/test-results.md) |
 | Calculation verification | [docs/calc-verification.md](docs/calc-verification.md), [scripts/verify_calculations.py](scripts/verify_calculations.py) |
-| Screenshots | [docs/screenshots/](docs/screenshots/) (to be added) |
+| Screenshots | None taken; the UI is shown in the [Loom video](#loom-video) |
 | AI-use disclosure | [docs/AI_USE.md](docs/AI_USE.md) |
 | README | this file |
 
