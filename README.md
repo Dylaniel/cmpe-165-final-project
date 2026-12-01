@@ -2,7 +2,7 @@
 
 > **Educational only.** This app does not give financial advice, execute trades, or guarantee returns.
 
-CMPE 165 final project. **Status: the app, the automated tests, the calculation verification, the manual UI checklist and the Loom video are done. The report (written by the team) and the slides are still to do.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
+CMPE 165 final project. **Status: the app, the automated tests, the calculation verification, the manual UI checklist and the Loom video are done. The report and the slides are in the repo.** The plan and task status are in [docs/TASKS.md](docs/TASKS.md).
 
 ## Project description
 
@@ -97,11 +97,11 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Report
 
-`TODO (team): write the report, add it to docs/report/ as a PDF, and link it here.` The team (humans) writes it. AI agents do not draft or write it (O2). The deadline is still open (O1).
+[Final report (PDF)](<docs/report/Project Report 165.pdf>).
 
 ## Presentation
 
-`TODO (team): add the slides to docs/slides/ (10 slides at most) and link them here.` Teammates make the slides (O2).
+[Presentation slides (PDF)](<docs/slides/CMPE 165 – Stock Portfolio Suggestion Engine (Presentation Starter).pdf>).
 
 ## Loom video
 
@@ -123,8 +123,8 @@ See [docs/AI_USE.md](docs/AI_USE.md). The app itself never calls an AI service.
 |---|---|
 | Source code | [app.py](app.py), [portfolio/](portfolio/), [scripts/](scripts/) |
 | Dataset and data-source instructions | [data/](data/), [data/DATA_SOURCE.md](data/DATA_SOURCE.md) |
-| Final report | [docs/report/](docs/report/) (written by the team; to be added) |
-| Presentation slides | [docs/slides/](docs/slides/) (to be added) |
+| Final report | [Project Report 165.pdf](<docs/report/Project Report 165.pdf>) |
+| Presentation slides | [docs/slides/](docs/slides/) |
 | Test cases and results | [tests/](tests/), [docs/test-results.md](docs/test-results.md) |
 | Calculation verification | [docs/calc-verification.md](docs/calc-verification.md), [scripts/verify_calculations.py](scripts/verify_calculations.py) |
 | Screenshots | None taken; the UI is shown in the [Loom video](#loom-video) |
