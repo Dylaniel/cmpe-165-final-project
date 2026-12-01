@@ -101,7 +101,8 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Presentation
 
-`TODO (team): add the slides to docs/slides/ (10 slides at most) and link them here.` Teammates make the slides (O2).
+- [Final Presentation (PDF)](docs/slides/presentation.pdf)
+- [Final Presentation (PowerPoint)](docs/slides/presentation.pptx)
 
 ## Loom video
 
@@ -124,7 +125,7 @@ See [docs/AI_USE.md](docs/AI_USE.md). The app itself never calls an AI service.
 | Source code | [app.py](app.py), [portfolio/](portfolio/), [scripts/](scripts/) |
 | Dataset and data-source instructions | [data/](data/), [data/DATA_SOURCE.md](data/DATA_SOURCE.md) |
 | Final report | [docs/report/](docs/report/) (written by the team; to be added) |
-| Presentation slides | [docs/slides/](docs/slides/) (to be added) |
+| Presentation slides | [PDF](docs/slides/presentation.pdf) · [PowerPoint](docs/slides/presentation.pptx) |
 | Test cases and results | [tests/](tests/), [docs/test-results.md](docs/test-results.md) |
 | Calculation verification | [docs/calc-verification.md](docs/calc-verification.md), [scripts/verify_calculations.py](scripts/verify_calculations.py) |
 | Screenshots | None taken; the UI is shown in the [Loom video](#loom-video) |
