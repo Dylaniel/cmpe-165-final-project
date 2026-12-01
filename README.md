@@ -12,7 +12,7 @@ Requirements: [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md). Design: [docs/SPEC.md](d
 
 ## Team members
 
-Dylan Shanaghy,
+Dylan Shanaghy, Jovany Cardenas, Gagandeep Singh
 
 ## Features
 
