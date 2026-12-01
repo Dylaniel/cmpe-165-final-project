@@ -1,10 +1,12 @@
 # Data
 
-Placeholder. No data has been fetched yet. The snapshot is created once by `scripts/fetch_data.py` (tasks T2.2 to T2.4 in `docs/TASKS.md`) and committed. The app reads only these files and never fetches data at runtime.
+The committed snapshot: one year of daily adjusted closing prices for 20 stocks in 5 sectors, from Yahoo Finance through yfinance. It was created once by `scripts/fetch_data.py` (tasks T2.2 to T2.4 in `docs/TASKS.md`). The app reads only these files and never fetches data at runtime.
+
+Period: 2025-11-28 to 2026-11-27 (251 trading dates, 5,020 rows). Source, versions, fetch date, price column, sector source, cleaning and exclusions (none) are in [DATA_SOURCE.md](DATA_SOURCE.md). Do not edit these files by hand; re-run the script instead (`python scripts/fetch_data.py`; the dates are pinned in the script, so the same period is requested).
 
 Full rules: `docs/SPEC.md` section 5.
 
-## Expected files
+## Files
 
 | File | Contents |
 |---|---|
@@ -33,4 +35,4 @@ No duplicate `(date, ticker)` pairs. Rows are sorted by `ticker`, then `date`.
 
 At most 20 tickers and at least 3 distinct sectors.
 
-Open items: the tickers (O5) and the exact period (O6) are TBD (group decision).
+The tickers (O5) are in SPEC section 5.7, and the period rule (O6) is in SPEC section 5.3.

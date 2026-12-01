@@ -45,15 +45,15 @@ Use `python -m pytest`, not bare `pytest`: the `-m` form puts the repo root on t
 - `portfolio/`: core modules. Pure functions, no UI, no network.
 - `tests/`: pytest tests, named after SPEC acceptance criteria (AC-) and validation cases.
 - `data/`: the committed data snapshot. The app reads only this.
-- `scripts/`: the one-time data fetch script.
+- `scripts/`: the one-time data fetch script and the calculation verification script.
 - `docs/`: assignment, spec, tasks, AI-use log, test and verification records, report, slides, screenshots.
-- `docs/agents/`: tool-neutral role instructions (verifier, spec reviewer).
+- `docs/agents/`: tool-neutral role instructions (implementer, verifier).
 - `.claude/`: Claude Code subagent wrappers and permissions.
 
 ## 5. Hard rules
 
 - No AI API calls in application code. Explanations come from deterministic templates.
-- The app never fetches data at runtime. It reads only the committed snapshot in `data/`. Only `scripts/fetch_data.py` uses the network, and a person runs it once.
+- The app never fetches data at runtime. It reads only the committed snapshot in `data/`. Only `scripts/fetch_data.py` uses the network. It is run once, for task T2.3.
 - Money is integer cents. Follow the SPEC rounding rules exactly (SPEC sections 4 and 7).
 - Never create `CLAUDE.md` or `CLAUDE.local.md`. They would stop Claude Code from reading this file.
 - Do not commit secrets. `.env` is gitignored; never read it into logs or commit it.
@@ -61,15 +61,16 @@ Use `python -m pytest`, not bare `pytest`: the `-m` form puts the repo root on t
 
 ## 6. Roles
 
-- **Implementer**: the main agent working one task from `docs/TASKS.md`.
+- **Orchestrator**: plans and assigns tasks, reviews every task diff against `docs/ASSIGNMENT.md` and `docs/SPEC.md`, merges approved task PRs into `integration`, and keeps the records. It does not write application code or tests.
+- **Implementer**: writes the code and tests for one task from `docs/TASKS.md`. Instructions: [docs/agents/implementer.md](docs/agents/implementer.md).
 - **Verifier**: runs with fresh context. Instructions: [docs/agents/verifier.md](docs/agents/verifier.md).
-- **Spec reviewer**: read-only. Instructions: [docs/agents/spec-reviewer.md](docs/agents/spec-reviewer.md).
 
 When to use each:
 
 1. The implementer implements a task and its tests on a task branch.
-2. The verifier runs after the task is implemented and before its PR is opened.
-3. The spec reviewer runs on every PR diff.
+2. The orchestrator reviews the diff against the assignment and SPEC. There is no separate spec-reviewer role.
+3. The verifier runs after that review and before the task's PR is opened.
+4. The orchestrator records the verifier's result in `docs/test-results.md` or `docs/calc-verification.md`.
 
 The implementer never marks its own work as verified. Only a verifier report can do that.
 
@@ -87,6 +88,10 @@ Then report to a human and wait.
 ## 8. Git rules
 
 - The Phase 0 skeleton was committed directly to `main`. From the start of implementation, every change goes through a branch and a pull request. Never commit or push directly to `main`.
+- `integration` collects approved work. Task branches start from `integration` and merge into it by pull request, with a merge commit (not a squash), so commit trailers are kept.
+- Only a human merges `integration` into `main`.
+- The orchestrator's own records (task status, verification results, AI-use entries) may be committed directly on `integration`. Those commits hold docs and configuration only, never code.
+- Never force-push, and never rewrite or delete published history.
 - Branch names: `task/<task-id>-<short-slug>`, for example `task/T3.1-validation`.
 - One task per PR where practical. The PR description lists the task ID, the acceptance criteria it covers, and the verifier result.
 - Every commit made by an AI agent, under any account, ends with two trailers:
@@ -101,6 +106,6 @@ After each working session, append an entry to [docs/AI_USE.md](docs/AI_USE.md):
 
 ## 10. Claude Code specifics
 
-- Subagent wrappers are in `.claude/agents/` (`verifier`, `spec-reviewer`). They point to the files in `docs/agents/`.
+- Subagent wrappers are in `.claude/agents/` (`implementer`, `verifier`). They point to the files in `docs/agents/`.
 - Shared permissions are in `.claude/settings.json`. Personal overrides go in `.claude/settings.local.json`, which is gitignored.
 - Other tools should read `docs/agents/` directly.
