@@ -12,7 +12,7 @@ Requirements: [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md). Design: [docs/SPEC.md](d
 
 ## Team members
 
-`TODO (team): add the team member names (O8).`
+Dylan Shanaghy,
 
 ## Features
 
