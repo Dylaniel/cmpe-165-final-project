@@ -225,6 +225,7 @@ One entry per task, recorded by the orchestrator from the verifier's report (`do
 Assignment section 9, minimum acceptance criteria: all 12 met.
 
 - Not checked here: a start with the network physically off (M-1), and the rest of the manual checklist (a human completes it). The orchestrator looked at the layout in a browser at 1200 px wide.
+- Later change, 2026-11-30, commit `f21a76d`, PR #10: one sentence of teaching text in `app.py` was reworded. **No verifier ran on it**, because the project owner asked the orchestrator to make it directly. Orchestrator checks: `python -m pytest` 391 passed, exit 0; the page renders in `AppTest` and shows the new sentence.
 
 ### T7.1, T7.2 Verification artifacts: PASS
 

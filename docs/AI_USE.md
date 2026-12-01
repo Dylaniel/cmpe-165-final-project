@@ -81,5 +81,12 @@ Every working session that used AI adds an entry to the log below (AGENTS.md sec
 ### 2026-11-29: Orchestrator side work and human input
 
 - Tool and model: Claude Code (desktop app), Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh.
-- What was done: the orchestrator checked two unusual data points with a web search. It also started one documentation-lookup agent and stopped it. Nothing from that agent was used. The orchestrator wrote no application code or tests in any task. It edited SPEC, TASKS, AGENTS, this log and the README, recorded results, and used throwaway scripts outside the repo for checks.
+- What was done: the orchestrator checked two unusual data points with a web search. It also started one documentation-lookup agent and stopped it. Nothing from that agent was used. The orchestrator wrote no application code or tests in any task, except one reworded sentence in `app.py` (PR #10, next entry). It edited SPEC, TASKS, AGENTS, this log and the README, recorded results, and used throwaway scripts outside the repo for checks.
 - What a human reviewed: the project owner wrote the implementation prompt with the group's decisions and answered the orchestrator's questions. Human review of the code, the documents and the final PR: pending.
+
+### 2026-11-30: Reviews of PR #9, and a wording fix (PR #10)
+
+- Tool and model: Claude Code (desktop app). Orchestrator: Claude Opus 5.5 (`claude-opus-5-5`), effort xhigh. Two fresh reviewers, started one after the other at the project owner's request: Opus (`verifier` agent type), effort medium, told to review only.
+- What was done: the reviewers found no calculation error. The orchestrator re-tested their main findings in throwaway copies and recomputed the displayed table values and pick lines (396 checks, 0 mismatches). It then reworded one sentence in `app.py` and opened and merged PR #10.
+- Verifier: none for PR #10. The project owner asked the orchestrator to make the one-sentence change itself, without subagents.
+- What a human reviewed: the project owner was given the second review's report and the orchestrator's summaries of both, decided each finding, and approved the new sentence. Closed without a change: profile text repeated in `app.py` (the app stays at three profiles), UI tests that don't check every displayed value, inline test values instead of a fixture CSV, numpy not listed in `requirements.txt`, and the limits of the data checks and the fetch date rule (the committed data does not trigger them). Human review of the code and PR #9: pending.
