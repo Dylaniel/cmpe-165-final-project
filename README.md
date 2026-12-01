@@ -101,7 +101,7 @@ Pinned in [requirements.txt](requirements.txt):
 
 ## Presentation
 
-[Presentation slides (PDF)](<docs/slides/CMPE 165 – Stock Portfolio Suggestion Engine (Presentation Starter).pdf>).
+[Presentation slides (PDF)](docs/slides/presentation.pdf), also available as [PowerPoint](docs/slides/presentation.pptx).
 
 ## Loom video
 
@@ -124,7 +124,7 @@ See [docs/AI_USE.md](docs/AI_USE.md). The app itself never calls an AI service.
 | Source code | [app.py](app.py), [portfolio/](portfolio/), [scripts/](scripts/) |
 | Dataset and data-source instructions | [data/](data/), [data/DATA_SOURCE.md](data/DATA_SOURCE.md) |
 | Final report | [Project Report 165.pdf](<docs/report/Project Report 165.pdf>) |
-| Presentation slides | [docs/slides/](docs/slides/) |
+| Presentation slides | [PDF](docs/slides/presentation.pdf), [PowerPoint](docs/slides/presentation.pptx) |
 | Test cases and results | [tests/](tests/), [docs/test-results.md](docs/test-results.md) |
 | Calculation verification | [docs/calc-verification.md](docs/calc-verification.md), [scripts/verify_calculations.py](scripts/verify_calculations.py) |
 | Screenshots | None taken; the UI is shown in the [Loom video](#loom-video) |
