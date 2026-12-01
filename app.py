@@ -317,8 +317,9 @@ def show_strategy_help(n_stocks: int) -> None:
     )
     st.markdown(
         "Return is what a stock gained in the past; volatility is how much its price "
-        "jumped around. Higher past returns often came with bigger swings. Spreading money "
-        "over several sectors (diversification) means one company's bad year hurts less."
+        "jumped around. In general, investments with higher expected returns carry more "
+        "risk, but this does not hold for every stock or every year. Spreading money over "
+        "several sectors (diversification) means one company's bad year hurts less."
     )
     st.subheader("Limitations")
     for item in limitations(n_stocks):
